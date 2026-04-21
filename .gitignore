@@ -5,7 +5,7 @@ dist
 # electron-builder / local installers (large binaries — recreate with npm run dist:win)
 installer-output*
 release-build
-dist-installer
+dist-installer*
 .DS_Store
 *.log
 .vite
