@@ -1,0 +1,365 @@
+/* Bundle only latin (and arabic for Arabic fonts) subsets to drastically cut woff payload. */
+@import '@fontsource/inter/latin-300.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/lora/latin-400.css';
+@import '@fontsource/lora/latin-600.css';
+@import '@fontsource/playfair-display/latin-400.css';
+@import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/cairo/latin-400.css';
+@import '@fontsource/cairo/arabic-400.css';
+@import '@fontsource/cairo/latin-600.css';
+@import '@fontsource/cairo/arabic-600.css';
+@import '@fontsource/cairo/latin-700.css';
+@import '@fontsource/cairo/arabic-700.css';
+@import '@fontsource/tajawal/latin-400.css';
+@import '@fontsource/tajawal/arabic-400.css';
+@import '@fontsource/tajawal/latin-500.css';
+@import '@fontsource/tajawal/arabic-500.css';
+@import '@fontsource/amiri/latin-400.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/latin-700.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/roboto/latin-500.css';
+@import '@fontsource/roboto/latin-700.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/merriweather/latin-400.css';
+@import '@fontsource/merriweather/latin-700.css';
+@import '@fontsource/crimson-pro/latin-400.css';
+@import '@fontsource/crimson-pro/latin-600.css';
+@import '@fontsource/fira-code/latin-400.css';
+@import '@fontsource/fira-code/latin-500.css';
+@import '@fontsource/caveat/latin-400.css';
+@import '@fontsource/caveat/latin-700.css';
+@import '@fontsource/bebas-neue/latin-400.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/noto-sans-arabic/arabic-400.css';
+@import '@fontsource/noto-sans-arabic/arabic-600.css';
+@import '@fontsource/reem-kufi/arabic-400.css';
+@import '@fontsource/reem-kufi/arabic-600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b0b10;
+  --bg-deep: #06060a;
+  --surface: #14141c;
+  --surface-2: #1c1c26;
+  --surface-3: #252531;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text: #e7e7ee;
+  --text-dim: #a0a0b0;
+  --text-mute: #6e6e80;
+  --accent: #a78bfa;
+  --accent-rgb: 167 139 250;
+  --accent-2: #7c5cff;
+  --accent-2-rgb: 124 92 255;
+  --accent-glow: rgba(167, 139, 250, 0.35);
+  --accent-glow-soft: rgba(124, 92, 255, 0.18);
+  --accent-soft: rgba(167, 139, 250, 0.12);
+  --accent-mute: rgba(167, 139, 250, 0.04);
+  --danger: #f87171;
+  --danger-rgb: 248 113 113;
+  --warn: #fbbf24;
+  --warn-rgb: 251 191 36;
+  --ok: #34d399;
+  --ok-rgb: 52 211 153;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+[contenteditable] {
+  font-family: inherit;
+  color: inherit;
+  outline: none;
+}
+
+input,
+textarea,
+[contenteditable] {
+  user-select: text;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.12);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+::selection {
+  background: var(--accent-glow);
+  color: var(--text);
+}
+
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.bg-aurora {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--accent-glow), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, var(--accent-glow-soft), transparent 60%),
+    radial-gradient(800px 600px at 50% 120%, rgba(96, 165, 250, 0.05), transparent 60%),
+    var(--bg);
+}
+
+.glass {
+  background: rgba(20, 20, 28, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--border);
+}
+
+.hairline {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 20%,
+    rgba(255, 255, 255, 0.07) 80%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+.btn-glow:hover {
+  box-shadow: 0 0 0 1px var(--accent-glow), 0 8px 24px -10px var(--accent-glow);
+}
+
+/* Tiptap content */
+.ProseMirror {
+  min-height: 100%;
+  outline: none;
+  padding: 56px 72px 220px 72px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text);
+  caret-color: var(--accent);
+}
+
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-mute);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.ProseMirror h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  margin: 1.4rem 0 0.6rem;
+  letter-spacing: -0.01em;
+}
+.ProseMirror h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.85rem;
+  line-height: 1.2;
+  margin: 1.2rem 0 0.5rem;
+}
+.ProseMirror h3 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+  color: var(--text);
+}
+.ProseMirror p {
+  margin: 0 0 0.8rem;
+}
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.6rem;
+  margin: 0 0 0.8rem;
+}
+.ProseMirror ul {
+  list-style: disc outside;
+}
+.ProseMirror ol {
+  list-style: decimal outside;
+}
+.ProseMirror ul ul {
+  list-style: circle outside;
+}
+.ProseMirror ul ul ul {
+  list-style: square outside;
+}
+.ProseMirror ul[dir='rtl'],
+.ProseMirror ol[dir='rtl'] {
+  padding-right: 1.6rem;
+  padding-left: 0;
+}
+.ProseMirror li {
+  margin: 0.15rem 0;
+}
+.ProseMirror li::marker {
+  color: var(--accent);
+}
+.ProseMirror ul[data-type='taskList'] li::marker {
+  color: transparent;
+}
+.ProseMirror blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 1rem;
+  margin: 1rem 0;
+  color: var(--text-dim);
+  font-style: italic;
+  background: var(--accent-mute);
+  border-radius: 0 8px 8px 0;
+}
+.ProseMirror code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.92em;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+}
+.ProseMirror pre {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 1rem 0;
+  font-size: 0.92em;
+  overflow-x: auto;
+}
+.ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+}
+.ProseMirror a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-glow);
+}
+.ProseMirror img {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+.ProseMirror img.float-left {
+  float: left;
+  margin: 0.4rem 1.2rem 0.6rem 0;
+  max-width: 45%;
+}
+.ProseMirror img.float-right {
+  float: right;
+  margin: 0.4rem 0 0.6rem 1.2rem;
+  max-width: 45%;
+}
+.ProseMirror img.ProseMirror-selectednode {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--accent-glow);
+}
+
+.ProseMirror [dir='rtl'] {
+  text-align: right;
+}
+
+.ProseMirror .grammar-error {
+  text-decoration: underline wavy var(--danger);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.ProseMirror .grammar-style {
+  text-decoration: underline wavy var(--warn);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.ProseMirror .search-match {
+  background: rgba(251, 191, 36, 0.22);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+}
+.ProseMirror .search-match.active {
+  background: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85);
+  color: #1a1a22;
+}
+
+.ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+.ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.ProseMirror ul[data-type='taskList'] li > label {
+  flex-shrink: 0;
+  margin-top: 0.35rem;
+}
+.ProseMirror ul[data-type='taskList'] input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+/* inline sketch node */
+.inline-sketch {
+  position: relative;
+  display: block;
+  margin: 0.8rem auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.inline-sketch.ProseMirror-selectednode {
+  box-shadow: 0 0 0 2px var(--accent);
+}

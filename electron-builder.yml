@@ -1,0 +1,28 @@
+appId: com.himan.notepadpluss
+productName: Notepad++ Creator
+directories:
+  buildResources: build
+  output: installer-output-3
+files:
+  - 'out/**/*'
+  - 'package.json'
+  - '!**/.DS_Store'
+asar: true
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-${arch}-setup.${ext}
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Notepad++ Creator
+publish: null

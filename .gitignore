@@ -1,0 +1,14 @@
+node_modules
+out
+release
+dist
+# electron-builder / local installers (large binaries — recreate with npm run dist:win)
+installer-output*
+release-build
+dist-installer
+.DS_Store
+*.log
+.vite
+.cache
+.env
+.env.local
