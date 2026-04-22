@@ -108,6 +108,7 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
             <input
               ref={queryRef}
               value={query}
+              aria-label="Find in script"
               onChange={(e) => {
                 setQuery(e.target.value)
                 setActiveIndex(0)
@@ -124,7 +125,7 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
                 }
               }}
               placeholder="Find in script…"
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-text-mute"
+              className="flex-1 bg-transparent text-sm outline-none placeholder:text-text-mute focus-visible:ring-2 focus-visible:ring-accent/50 rounded"
             />
             <span className="text-[11px] text-text-mute tabular-nums whitespace-nowrap min-w-[64px] text-right">
               {searchState.total === 0 && query
@@ -136,8 +137,9 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
             <button
               onClick={() => setCaseSensitive((v) => !v)}
               title="Match case (Aa)"
+              aria-label="Match case"
               className={cn(
-                'h-7 w-7 rounded flex items-center justify-center',
+                'h-7 w-7 rounded flex items-center justify-center focus-visible:ring-2 focus-visible:ring-accent/50 outline-none',
                 caseSensitive ? 'bg-accent/20 text-accent' : 'text-text-dim hover:bg-surface-2'
               )}
             >
@@ -146,8 +148,9 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
             <button
               onClick={() => setWholeWord((v) => !v)}
               title="Whole word"
+              aria-label="Whole word"
               className={cn(
-                'h-7 w-7 rounded flex items-center justify-center',
+                'h-7 w-7 rounded flex items-center justify-center focus-visible:ring-2 focus-visible:ring-accent/50 outline-none',
                 wholeWord ? 'bg-accent/20 text-accent' : 'text-text-dim hover:bg-surface-2'
               )}
             >
@@ -156,21 +159,24 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
             <button
               onClick={prev}
               title="Previous (Shift+Enter)"
-              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2"
+              aria-label="Find previous"
+              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
             >
               <ChevronUp size={14} />
             </button>
             <button
               onClick={next}
               title="Next (Enter)"
-              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2"
+              aria-label="Find next"
+              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
             >
               <ChevronDown size={14} />
             </button>
             <button
               onClick={onClose}
               title="Close (Esc)"
-              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2"
+              aria-label="Close find panel"
+              className="h-7 w-7 rounded flex items-center justify-center text-text-dim hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
             >
               <X size={14} />
             </button>
@@ -180,6 +186,7 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
               <Replace size={14} className="text-text-dim ml-1" />
               <input
                 value={replacement}
+                aria-label="Replace with"
                 onChange={(e) => setReplacement(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -189,19 +196,19 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
                   if (e.key === 'Escape') onClose()
                 }}
                 placeholder="Replace with…"
-                className="flex-1 bg-transparent text-sm outline-none placeholder:text-text-mute"
+                className="flex-1 bg-transparent text-sm outline-none placeholder:text-text-mute focus-visible:ring-2 focus-visible:ring-accent/50 rounded"
               />
               <button
                 onClick={replaceCurrent}
                 disabled={searchState.total === 0}
-                className="h-7 px-2.5 text-xs rounded bg-surface-2 hover:bg-surface-3 disabled:opacity-40"
+                className="h-7 px-2.5 text-xs rounded bg-surface-2 hover:bg-surface-3 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
               >
                 Replace
               </button>
               <button
                 onClick={replaceAll}
                 disabled={searchState.total === 0}
-                className="h-7 px-2.5 text-xs rounded bg-accent/20 text-accent hover:bg-accent/30 disabled:opacity-40"
+                className="h-7 px-2.5 text-xs rounded bg-accent/20 text-accent hover:bg-accent/30 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
               >
                 All
               </button>
