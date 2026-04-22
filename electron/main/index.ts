@@ -20,6 +20,19 @@ registerAssetSchemeAsPrivileged()
 
 let mainWindow: BrowserWindow | null = null
 
+async function validateAndOpenExternal(url: string): Promise<void> {
+  try {
+    const parsedUrl = new URL(url)
+    if (['http:', 'https:'].includes(parsedUrl.protocol)) {
+      await shell.openExternal(url)
+    } else {
+      log.warn('security', `Blocked attempt to open external URL with invalid protocol: ${url}`)
+    }
+  } catch (e) {
+    log.error('security', `Failed to parse URL: ${url}`, e)
+  }
+}
+
 function createWindow(): void {
   const devIconPath = join(process.cwd(), 'build', 'icon.ico')
   mainWindow = new BrowserWindow({
@@ -51,7 +64,7 @@ function createWindow(): void {
   }, 4000)
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    validateAndOpenExternal(url)
     return { action: 'deny' }
   })
 
@@ -112,7 +125,7 @@ app.whenReady().then(async () => {
   registerPdfHandlers()
 
   ipcMain.handle(CHANNELS.app.openExternal, async (_event, url: string) => {
-    await shell.openExternal(url)
+    await validateAndOpenExternal(url)
   })
   ipcMain.handle(CHANNELS.app.minimize, () => {
     mainWindow?.minimize()
