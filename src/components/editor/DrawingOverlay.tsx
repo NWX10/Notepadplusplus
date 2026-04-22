@@ -325,7 +325,6 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [active, tool, size, eraserSize, undo, redo, clearAll])
-
   const settingsRef = useRef(settings)
   useEffect(() => {
     settingsRef.current = settings
