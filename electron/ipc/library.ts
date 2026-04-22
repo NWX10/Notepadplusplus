@@ -59,21 +59,12 @@ async function rmRecursive(path: string): Promise<void> {
   await fs.rm(path, { recursive: true, force: true })
 }
 
-const SCRIPT_META_IO_CHUNK_SIZE = 100
-
 export function registerLibraryHandlers(): void {
   ipcMain.handle(CHANNELS.library.list, async (): Promise<LibraryIndex> => {
     const folders = await readFolders()
     const ids = await listScriptIds()
-
-    // Chunk reading scripts to prevent EMFILE (too many open files) on large libraries
-    const scripts: ScriptMeta[] = []
-
-    for (let i = 0; i < ids.length; i += SCRIPT_META_IO_CHUNK_SIZE) {
-      const chunk = ids.slice(i, i + SCRIPT_META_IO_CHUNK_SIZE)
-      const metaResults = await Promise.all(chunk.map((id) => readScriptMeta(id)))
-      scripts.push(...metaResults.filter((meta): meta is ScriptMeta => meta !== null))
-    }
+    const metas = await Promise.all(ids.map((id) => readScriptMeta(id)))
+    const scripts = metas.filter((m): m is ScriptMeta => m !== null)
     scripts.sort((a, b) => b.updatedAt - a.updatedAt)
     return { folders, scripts }
   })
@@ -171,20 +162,15 @@ export function registerLibraryHandlers(): void {
       const next = folders.filter((f) => f.id !== input.id)
       await writeFolders(next)
       const ids = await listScriptIds()
-
-      // Chunk writing scripts to prevent EMFILE
-      for (let i = 0; i < ids.length; i += SCRIPT_META_IO_CHUNK_SIZE) {
-        const chunk = ids.slice(i, i + SCRIPT_META_IO_CHUNK_SIZE)
-        await Promise.all(
-          chunk.map(async (id) => {
-            const meta = await readScriptMeta(id)
-            if (meta && meta.folderId === input.id) {
-              meta.folderId = null
-              await writeScriptMeta(meta)
-            }
-          })
-        )
-      }
+      await Promise.all(
+        ids.map(async (id) => {
+          const meta = await readScriptMeta(id)
+          if (meta && meta.folderId === input.id) {
+            meta.folderId = null
+            await writeScriptMeta(meta)
+          }
+        })
+      )
     }
   )
 
