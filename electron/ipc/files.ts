@@ -122,21 +122,19 @@ export function registerFileHandlers(): void {
       const dir = getScriptAssetsDir(input.id)
       try {
         const entries = await fs.readdir(dir)
-        const results = await Promise.all(
-          entries.map(async (name) => {
-            const full = join(dir, name)
-            const stat = await fs.stat(full)
-            if (stat.isFile()) {
-              return {
-                filename: name,
-                bytes: stat.size,
-                url: pathToAssetUrl(full)
-              } as SaveAssetResult
-            }
-            return null
-          })
-        )
-        return results.filter((item): item is SaveAssetResult => item !== null)
+        const out: SaveAssetResult[] = []
+        for (const name of entries) {
+          const full = join(dir, name)
+          const stat = await fs.stat(full)
+          if (stat.isFile()) {
+            out.push({
+              filename: name,
+              bytes: stat.size,
+              url: pathToAssetUrl(full)
+            })
+          }
+        }
+        return out
       } catch {
         return []
       }
