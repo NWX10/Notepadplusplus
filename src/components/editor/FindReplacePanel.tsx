@@ -59,12 +59,8 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
     }
   }, [editor, open])
 
-  const searchState = useMemo(() => {
-    if (!editor || !open) return { active: 0, total: 0 }
-    return getSearchAPI(editor.view).count()
-    // tick is intentionally tracked so we re-read after dispatches and editor updates
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor, open, query, caseSensitive, wholeWord, activeIndex, tick])
+  const searchState =
+    editor && open ? getSearchAPI(editor.view).count() : { active: 0, total: 0 }
 
   function next() {
     if (!editor) return
