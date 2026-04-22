@@ -61,8 +61,10 @@ async function rmRecursive(path: string): Promise<void> {
 
 export function registerLibraryHandlers(): void {
   ipcMain.handle(CHANNELS.library.list, async (): Promise<LibraryIndex> => {
-    const folders = await readFolders()
-    const ids = await listScriptIds()
+    const [folders, ids] = await Promise.all([
+      readFolders(),
+      listScriptIds()
+    ])
     const metas = await Promise.all(ids.map((id) => readScriptMeta(id)))
     const scripts = metas.filter((m): m is ScriptMeta => m !== null)
     scripts.sort((a, b) => b.updatedAt - a.updatedAt)
@@ -83,15 +85,19 @@ export function registerLibraryHandlers(): void {
         language: 'auto',
         wordCount: 0
       }
-      await fs.mkdir(getScriptDir(id), { recursive: true })
-      await fs.mkdir(getScriptAssetsDir(id), { recursive: true })
-      await fs.mkdir(join(getScriptDir(id), 'drawings'), { recursive: true })
-      await fs.writeFile(
-        getScriptDocPath(id),
-        JSON.stringify({ type: 'doc', content: [{ type: 'paragraph' }] }, null, 2),
-        'utf8'
-      )
-      await writeScriptMeta(meta)
+      await Promise.all([
+        fs.mkdir(getScriptDir(id), { recursive: true }),
+        fs.mkdir(getScriptAssetsDir(id), { recursive: true }),
+        fs.mkdir(join(getScriptDir(id), 'drawings'), { recursive: true })
+      ])
+      await Promise.all([
+        fs.writeFile(
+          getScriptDocPath(id),
+          JSON.stringify({ type: 'doc', content: [{ type: 'paragraph' }] }, null, 2),
+          'utf8'
+        ),
+        writeScriptMeta(meta)
+      ])
       return meta
     }
   )
@@ -158,19 +164,21 @@ export function registerLibraryHandlers(): void {
   ipcMain.handle(
     CHANNELS.library.deleteFolder,
     async (_event, input: { id: string }): Promise<void> => {
-      const folders = await readFolders()
+      const [folders, ids] = await Promise.all([
+        readFolders(),
+        listScriptIds()
+      ])
       const next = folders.filter((f) => f.id !== input.id)
-      await writeFolders(next)
-      const ids = await listScriptIds()
-      await Promise.all(
-        ids.map(async (id) => {
+      await Promise.all([
+        writeFolders(next),
+        ...ids.map(async (id) => {
           const meta = await readScriptMeta(id)
           if (meta && meta.folderId === input.id) {
             meta.folderId = null
             await writeScriptMeta(meta)
           }
         })
-      )
+      ])
     }
   )
 

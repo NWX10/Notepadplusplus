@@ -54,14 +54,17 @@ export function registerFileHandlers(): void {
   ipcMain.handle(
     CHANNELS.files.readScript,
     async (_event, input: { id: ScriptId }): Promise<ScriptDoc> => {
-      const meta = await readJson<ScriptMeta>(getScriptMetaPath(input.id))
+      const [meta, rawContent, overlay] = await Promise.all([
+        readJson<ScriptMeta>(getScriptMetaPath(input.id)),
+        readJson<unknown>(getScriptDocPath(input.id)),
+        readJson<OverlayDoc>(getScriptOverlayPath(input.id))
+      ])
       if (!meta) throw new Error('Script meta not found')
-      const rawContent = (await readJson<unknown>(getScriptDocPath(input.id))) ?? {
+      const fallbackContent = rawContent ?? {
         type: 'doc',
         content: [{ type: 'paragraph' }]
       }
-      const content = rewriteLegacyAssetUrls(rawContent)
-      const overlay = await readJson<OverlayDoc>(getScriptOverlayPath(input.id))
+      const content = rewriteLegacyAssetUrls(fallbackContent)
       return { id: input.id, meta, content, overlay }
     }
   )
@@ -82,8 +85,10 @@ export function registerFileHandlers(): void {
         wordCount: plainTextWordCount(input.content)
       }
       await fs.mkdir(getScriptDir(input.id), { recursive: true })
-      await writeJson(getScriptDocPath(input.id), input.content)
-      await writeJson(getScriptMetaPath(input.id), merged)
+      await Promise.all([
+        writeJson(getScriptDocPath(input.id), input.content),
+        writeJson(getScriptMetaPath(input.id), merged)
+      ])
       return merged
     }
   )
