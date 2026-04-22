@@ -63,11 +63,8 @@ export function registerLibraryHandlers(): void {
   ipcMain.handle(CHANNELS.library.list, async (): Promise<LibraryIndex> => {
     const folders = await readFolders()
     const ids = await listScriptIds()
-    const scripts: ScriptMeta[] = []
-    for (const id of ids) {
-      const meta = await readScriptMeta(id)
-      if (meta) scripts.push(meta)
-    }
+    const metas = await Promise.all(ids.map((id) => readScriptMeta(id)))
+    const scripts = metas.filter((m): m is ScriptMeta => m !== null)
     scripts.sort((a, b) => b.updatedAt - a.updatedAt)
     return { folders, scripts }
   })
@@ -165,13 +162,15 @@ export function registerLibraryHandlers(): void {
       const next = folders.filter((f) => f.id !== input.id)
       await writeFolders(next)
       const ids = await listScriptIds()
-      for (const id of ids) {
-        const meta = await readScriptMeta(id)
-        if (meta && meta.folderId === input.id) {
-          meta.folderId = null
-          await writeScriptMeta(meta)
-        }
-      }
+      await Promise.all(
+        ids.map(async (id) => {
+          const meta = await readScriptMeta(id)
+          if (meta && meta.folderId === input.id) {
+            meta.folderId = null
+            await writeScriptMeta(meta)
+          }
+        })
+      )
     }
   )
 
