@@ -94,8 +94,7 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
       setPast([])
       setFuture([])
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initial])
+  }, [initial, strokes.length])
 
   useEffect(() => {
     function update(): void {
@@ -224,10 +223,10 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
   )
   const previewPath = drawing ? strokeToPath(drawing, smoothing, pressureSensitive) : null
 
-  function clearAll() {
+  const clearAll = useCallback(() => {
     pushHistory(strokes)
     emit([])
-  }
+  }, [pushHistory, strokes, emit])
 
   async function exportPng() {
     if (!strokes.length) {
@@ -320,8 +319,7 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, tool, size, eraserSize, undo, redo, strokes])
+  }, [active, tool, size, eraserSize, undo, redo, clearAll])
 
   useEffect(() => {
     if (!active || !settings) return
@@ -332,8 +330,7 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     if (Object.keys(patch).length === 0) return
     const id = window.setTimeout(() => void updateSettings(patch), 600)
     return () => window.clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, color, size, eraserSize])
+  }, [active, color, size, eraserSize, settings, updateSettings])
 
   const layerHidden = !overlaysVisible && !active
   const viewBox = `0 0 ${baseDim.w} ${baseDim.h}`
