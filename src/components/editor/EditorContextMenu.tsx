@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { memo, useCallback, useState, type ReactNode } from 'react'
 import * as CM from '@radix-ui/react-context-menu'
 import {
   Bold,
@@ -77,7 +77,7 @@ const contentCls =
   'glass rounded-lg shadow-soft p-1 z-[60] text-text min-w-[220px] border border-border-strong/40 backdrop-blur-xl'
 const separatorCls = 'h-px bg-border my-1 mx-1'
 
-export function EditorContextMenu({ editor, children }: EditorContextMenuProps) {
+export const EditorContextMenu = memo(function EditorContextMenu({ editor, children }: EditorContextMenuProps) {
   const setFindMode = useEditorPanels((s) => s.setFindMode)
   const toggleGrammar = useEditorPanels((s) => s.toggleGrammar)
   const toggleTranslate = useEditorPanels((s) => s.toggleTranslate)
@@ -525,4 +525,4 @@ export function EditorContextMenu({ editor, children }: EditorContextMenuProps) 
       </Modal>
     </>
   )
-}
+})
