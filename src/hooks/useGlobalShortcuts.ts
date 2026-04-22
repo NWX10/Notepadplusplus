@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Editor } from '@tiptap/react'
 import { useEditorPanels } from '@/store/editor'
 import type { TabState } from '@/store/tabs'
@@ -35,22 +35,30 @@ function isPlainInput(target: EventTarget | null): boolean {
   return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'
 }
 
-export function useGlobalShortcuts({
-  editor,
-  activeTab,
-  cycleTab,
-  closeTab,
-  saveContent,
-  newScript,
-  newFolder,
-  importScript
-}: ShortcutDeps): void {
+export function useGlobalShortcuts(deps: ShortcutDeps): void {
+  const depsRef = useRef(deps)
+
+  useEffect(() => {
+    depsRef.current = deps
+  }, [deps])
+
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
       const target = e.target as HTMLElement | null
       const inEditableField = isInEditableField(target)
       const mod = e.ctrlKey || e.metaKey
       const lowerKey = e.key.length === 1 ? e.key.toLowerCase() : e.key
+
+      const {
+        editor,
+        activeTab,
+        cycleTab,
+        closeTab,
+        saveContent,
+        newScript,
+        newFolder,
+        importScript
+      } = depsRef.current
 
       // ===== Editor undo/redo =====
       if (mod && lowerKey === 'z' && editor) {
@@ -227,8 +235,6 @@ export function useGlobalShortcuts({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-    // We intentionally only re-bind when stable callbacks/dependencies change. State reads use store getters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor, activeTab?.id, cycleTab, closeTab, saveContent, newScript, newFolder, importScript])
+  }, [])
 }
 
