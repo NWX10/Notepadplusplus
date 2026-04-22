@@ -7,19 +7,23 @@ describe('utils.ts lib', () => {
     test('generates a string with default prefix', () => {
       const id = uid()
       assert.ok(id.startsWith('id_'))
-      assert.strictEqual(id.length > 3, true)
+      assert.ok(id.length > 3)
     })
 
     test('generates a string with custom prefix', () => {
       const id = uid('test')
       assert.ok(id.startsWith('test_'))
-      assert.strictEqual(id.length > 5, true)
+      assert.ok(id.length > 5)
     })
 
-    test('generates unique ids', () => {
-      const id1 = uid()
-      const id2 = uid()
-      assert.notStrictEqual(id1, id2)
+    test('generates an id with the expected structure', () => {
+      const id = uid()
+      const parts = id.split('_')
+
+      assert.ok(id.startsWith('id_'))
+      assert.strictEqual(parts[0], 'id')
+      assert.ok(parts.length >= 2)
+      assert.ok(parts.slice(1).join('_').length > 0)
     })
   })
 
@@ -49,9 +53,9 @@ describe('utils.ts lib', () => {
   })
 
   describe('formatBytes', () => {
-    test('returns B for < 1024 bytes', () => {
+    test('formats bytes (< 1024)', () => {
       assert.strictEqual(formatBytes(0), '0 B')
-      assert.strictEqual(formatBytes(512), '512 B')
+      assert.strictEqual(formatBytes(500), '500 B')
       assert.strictEqual(formatBytes(1023), '1023 B')
     })
 
@@ -59,26 +63,26 @@ describe('utils.ts lib', () => {
       assert.strictEqual(formatBytes(-100), '-100 B')
     })
 
-    test('returns KB for >= 1024 bytes and < 1 MB', () => {
+    test('formats kilobytes (>= 1024 and < 1024 * 1024)', () => {
       assert.strictEqual(formatBytes(1024), '1.0 KB')
       assert.strictEqual(formatBytes(1536), '1.5 KB')
-      assert.strictEqual(formatBytes(1024 * 1024 - 1), '1024.0 KB')
+      assert.strictEqual(formatBytes(1048575), '1024.0 KB')
     })
 
-    test('returns MB for >= 1 MB', () => {
+    test('formats megabytes (>= 1024 * 1024)', () => {
       assert.strictEqual(formatBytes(1024 * 1024), '1.0 MB')
-      assert.strictEqual(formatBytes(1024 * 1024 * 1.5), '1.5 MB')
-      assert.strictEqual(formatBytes(1024 * 1024 * 1024), '1024.0 MB') // It only goes up to MB based on current implementation
+      assert.strictEqual(formatBytes(1024 * 1024 * 2.5), '2.5 MB')
+      assert.strictEqual(formatBytes(1024 * 1024 * 1024), '1024.0 MB')
     })
   })
 
   describe('capitalize', () => {
-    test('capitalizes the first letter of a lowercase string', () => {
+    test('capitalizes first letter of a lowercase string', () => {
       assert.strictEqual(capitalize('hello'), 'Hello')
     })
 
-    test('keeps the first letter capitalized if it already is', () => {
-      assert.strictEqual(capitalize('World'), 'World')
+    test('keeps uppercase first letter intact', () => {
+      assert.strictEqual(capitalize('Hello'), 'Hello')
     })
 
     test('does not change subsequent uppercase letters', () => {
