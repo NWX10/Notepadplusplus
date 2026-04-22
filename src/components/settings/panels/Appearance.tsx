@@ -21,9 +21,9 @@ export const ACCENT_PRESETS: { id: string; label: string; color: string }[] = [
   { id: 'mono', label: 'Mono', color: '#a0a0b0' }
 ]
 
-export function Appearance({ draft, set }: PanelProps): JSX.Element {
+function ThemeSection({ draft, set }: PanelProps): JSX.Element {
   return (
-    <div className="space-y-7">
+    <>
       <SectionHeader
         title="Theme"
         description="Pick an accent color or set a fully custom one. The accent is used across menus, buttons, and selections."
@@ -95,9 +95,13 @@ export function Appearance({ draft, set }: PanelProps): JSX.Element {
           </div>
         </div>
       </Field>
+    </>
+  )
+}
 
-      <Divider />
-
+function InterfaceSection({ draft, set }: PanelProps): JSX.Element {
+  return (
+    <>
       <SectionHeader
         title="Interface"
         description="Control density, motion, and which elements show up around the editor."
@@ -123,6 +127,16 @@ export function Appearance({ draft, set }: PanelProps): JSX.Element {
           description="Estimated time to read the current script aloud"
         />
       </Field>
+    </>
+  )
+}
+
+export function Appearance({ draft, set }: PanelProps): JSX.Element {
+  return (
+    <div className="space-y-7">
+      <ThemeSection draft={draft} set={set} />
+      <Divider />
+      <InterfaceSection draft={draft} set={set} />
     </div>
   )
 }

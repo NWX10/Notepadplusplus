@@ -80,6 +80,11 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
   const layerRef = useRef<HTMLDivElement | null>(null)
   const [dim, setDim] = useState({ w: 1, h: 1 })
 
+  const strokesRef = useRef(strokes)
+  useEffect(() => {
+    strokesRef.current = strokes
+  }, [strokes])
+
   const seededRef = useRef<OverlayDoc | null | undefined>(undefined)
   useEffect(() => {
     if (seededRef.current === initial) return
@@ -89,12 +94,11 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     }
     seededRef.current = initial
     const incoming = initial?.strokes ?? []
-    if (incoming.length !== strokes.length) {
+    if (incoming.length !== strokesRef.current.length) {
       setStrokes(incoming)
       setPast([])
       setFuture([])
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial])
 
   useEffect(() => {
@@ -225,9 +229,9 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
   const previewPath = drawing ? strokeToPath(drawing, smoothing, pressureSensitive) : null
 
   const clearAll = useCallback(() => {
-    pushHistory(strokes)
+    pushHistory(strokesRef.current)
     emit([])
-  }, [pushHistory, strokes, emit])
+  }, [pushHistory, emit])
 
   async function exportPng() {
     if (!strokes.length) {
@@ -321,17 +325,21 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [active, tool, size, eraserSize, undo, redo, clearAll])
+  const settingsRef = useRef(settings)
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
 
   useEffect(() => {
-    if (!active || !settings) return
-    const patch: Partial<typeof settings> = {}
-    if (color !== settings.penColor) patch.penColor = color
-    if (size !== settings.penSize) patch.penSize = size
-    if (eraserSize !== settings.eraserSize) patch.eraserSize = eraserSize
+    if (!active || !settingsRef.current) return
+    const patch: Partial<typeof settingsRef.current> = {}
+    if (color !== settingsRef.current.penColor) patch.penColor = color
+    if (size !== settingsRef.current.penSize) patch.penSize = size
+    if (eraserSize !== settingsRef.current.eraserSize) patch.eraserSize = eraserSize
     if (Object.keys(patch).length === 0) return
     const id = window.setTimeout(() => void updateSettings(patch), 600)
     return () => window.clearTimeout(id)
-  }, [active, color, size, eraserSize, settings, updateSettings])
+  }, [active, color, size, eraserSize, updateSettings])
 
   const layerHidden = !overlaysVisible && !active
   const viewBox = `0 0 ${baseDim.w} ${baseDim.h}`
