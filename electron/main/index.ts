@@ -48,7 +48,7 @@ function createWindow(): void {
     icon: existsSync(devIconPath) ? devIconPath : undefined,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
+      sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
       webSecurity: true
