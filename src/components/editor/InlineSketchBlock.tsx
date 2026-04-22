@@ -31,6 +31,119 @@ function distance(a: [number, number], b: [number, number]): number {
   return Math.sqrt(dx * dx + dy * dy)
 }
 
+interface InlineSketchToolbarProps {
+  tool: 'pen' | 'eraser'
+  setTool: (tool: 'pen' | 'eraser') => void
+  color: string
+  setColor: (color: string) => void
+  size: number
+  setSize: (size: number) => void
+  undo: () => void
+  historyLength: number
+  pushHistory: () => void
+  persist: (next: SketchStroke[]) => void
+  deleteNode: () => void
+}
+
+function InlineSketchToolbar({
+  tool,
+  setTool,
+  color,
+  setColor,
+  size,
+  setSize,
+  undo,
+  historyLength,
+  pushHistory,
+  persist,
+  deleteNode
+}: InlineSketchToolbarProps) {
+  return (
+    <div className="flex items-center justify-between gap-2 px-2 py-1.5 border-b border-border bg-surface/60">
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => setTool('pen')}
+          className={cn(
+            'h-7 w-7 rounded flex items-center justify-center transition-colors',
+            tool === 'pen' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
+          )}
+          title="Pen"
+        >
+          <Pen size={13} />
+        </button>
+        <button
+          onClick={() => setTool('eraser')}
+          className={cn(
+            'h-7 w-7 rounded flex items-center justify-center transition-colors',
+            tool === 'eraser' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
+          )}
+          title="Eraser"
+        >
+          <Eraser size={13} />
+        </button>
+        <div className="mx-1 h-5 w-px bg-border" />
+        <ColorSwatch
+          value={color}
+          swatches={COLOR_SWATCHES}
+          onChange={setColor}
+          trigger={
+            <button
+              className="h-6 w-6 rounded-full border border-border-strong"
+              style={{ background: color }}
+              title="Pen color"
+            />
+          }
+        />
+        <div className="flex items-center gap-1 ml-2">
+          {PEN_SIZES.map((s) => (
+            <button
+              key={s}
+              onClick={() => setSize(s)}
+              className={cn(
+                'h-6 w-6 rounded flex items-center justify-center transition-colors',
+                size === s ? 'bg-surface-3 text-accent' : 'text-text-dim hover:bg-surface-3'
+              )}
+              title={`${s}px`}
+            >
+              <span
+                className="rounded-full bg-current"
+                style={{ width: Math.max(2, s / 1.5), height: Math.max(2, s / 1.5) }}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-1">
+        <button
+          onClick={undo}
+          className="h-7 w-7 rounded text-text-dim hover:text-text hover:bg-surface-3 flex items-center justify-center"
+          title="Undo"
+          disabled={historyLength === 0}
+        >
+          <RotateCcw size={13} />
+        </button>
+        <button
+          onClick={() => {
+            pushHistory()
+            persist([])
+          }}
+          className="h-7 w-7 rounded text-text-dim hover:text-danger hover:bg-danger/10 flex items-center justify-center"
+          title="Clear sketch"
+        >
+          <Trash2 size={13} />
+        </button>
+        <button
+          onClick={() => deleteNode()}
+          className="h-7 px-2 rounded text-[11px] text-text-dim hover:text-danger hover:bg-danger/10"
+          title="Remove sketch block"
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function InlineSketchView(props: NodeViewProps) {
   const { node, updateAttributes, deleteNode, selected } = props
   const initialStrokes = (node.attrs.strokes ?? []) as SketchStroke[]
@@ -119,88 +232,19 @@ export function InlineSketchView(props: NodeViewProps) {
       style={{ width: '100%', maxWidth: width }}
       contentEditable={false}
     >
-      <div className="flex items-center justify-between gap-2 px-2 py-1.5 border-b border-border bg-surface/60">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setTool('pen')}
-            className={cn(
-              'h-7 w-7 rounded flex items-center justify-center transition-colors',
-              tool === 'pen' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
-            )}
-            title="Pen"
-          >
-            <Pen size={13} />
-          </button>
-          <button
-            onClick={() => setTool('eraser')}
-            className={cn(
-              'h-7 w-7 rounded flex items-center justify-center transition-colors',
-              tool === 'eraser' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
-            )}
-            title="Eraser"
-          >
-            <Eraser size={13} />
-          </button>
-          <div className="mx-1 h-5 w-px bg-border" />
-          <ColorSwatch
-            value={color}
-            swatches={COLOR_SWATCHES}
-            onChange={setColor}
-            trigger={
-              <button
-                className="h-6 w-6 rounded-full border border-border-strong"
-                style={{ background: color }}
-                title="Pen color"
-              />
-            }
-          />
-          <div className="flex items-center gap-1 ml-2">
-            {PEN_SIZES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setSize(s)}
-                className={cn(
-                  'h-6 w-6 rounded flex items-center justify-center transition-colors',
-                  size === s ? 'bg-surface-3 text-accent' : 'text-text-dim hover:bg-surface-3'
-                )}
-                title={`${s}px`}
-              >
-                <span
-                  className="rounded-full bg-current"
-                  style={{ width: Math.max(2, s / 1.5), height: Math.max(2, s / 1.5) }}
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={undo}
-            className="h-7 w-7 rounded text-text-dim hover:text-text hover:bg-surface-3 flex items-center justify-center"
-            title="Undo"
-            disabled={history.length === 0}
-          >
-            <RotateCcw size={13} />
-          </button>
-          <button
-            onClick={() => {
-              pushHistory()
-              persist([])
-            }}
-            className="h-7 w-7 rounded text-text-dim hover:text-danger hover:bg-danger/10 flex items-center justify-center"
-            title="Clear sketch"
-          >
-            <Trash2 size={13} />
-          </button>
-          <button
-            onClick={() => deleteNode()}
-            className="h-7 px-2 rounded text-[11px] text-text-dim hover:text-danger hover:bg-danger/10"
-            title="Remove sketch block"
-          >
-            Remove
-          </button>
-        </div>
-      </div>
+      <InlineSketchToolbar
+        tool={tool}
+        setTool={setTool}
+        color={color}
+        setColor={setColor}
+        size={size}
+        setSize={setSize}
+        undo={undo}
+        historyLength={history.length}
+        pushHistory={pushHistory}
+        persist={persist}
+        deleteNode={deleteNode}
+      />
       <svg
         ref={svgRef}
         width="100%"
