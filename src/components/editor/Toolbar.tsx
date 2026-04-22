@@ -43,7 +43,7 @@ import { FontPicker } from './FontPicker'
 import { FontSizePicker } from './FontSizePicker'
 import { COLOR_SWATCHES, HIGHLIGHT_SWATCHES, clampFontSize } from '@/lib/fonts'
 import { useEditorPanels } from '@/store/editor'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { useTabsStore } from '@/store/tabs'
 import {
   applyImage as applyImageCmd,
@@ -57,7 +57,7 @@ interface ToolbarProps {
   editor: Editor | null
 }
 
-export function Toolbar({ editor }: ToolbarProps) {
+export const Toolbar = memo(function Toolbar({ editor }: ToolbarProps) {
   const toggleGrammar = useEditorPanels((s) => s.toggleGrammar)
   const toggleTranslate = useEditorPanels((s) => s.toggleTranslate)
   const togglePenMode = useEditorPanels((s) => s.togglePenMode)
@@ -539,4 +539,4 @@ export function Toolbar({ editor }: ToolbarProps) {
       </Modal>
     </div>
   )
-}
+})
