@@ -49,12 +49,15 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
       const text = editor.state.doc.textBetween(sel.from, sel.to, '\n', '\n')
       setSource(text)
       setTarget('')
-    } else if (!source.trim()) {
-      const text = editor.getText().slice(0, 800)
-      if (text.trim()) setSource(text)
+    } else {
+      setSource((prev) => {
+        if (!prev.trim()) {
+          const text = editor.getText().slice(0, 800)
+          return text.trim() ? text : prev
+        }
+        return prev
+      })
     }
-    // intentional: only react when panel is opened
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editor])
 
   useEffect(() => {
