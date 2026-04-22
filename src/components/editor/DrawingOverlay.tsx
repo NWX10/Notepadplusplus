@@ -332,8 +332,7 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     if (Object.keys(patch).length === 0) return
     const id = window.setTimeout(() => void updateSettings(patch), 600)
     return () => window.clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, color, size, eraserSize])
+  }, [active, color, size, eraserSize, settings, updateSettings])
 
   const layerHidden = !overlaysVisible && !active
   const viewBox = `0 0 ${baseDim.w} ${baseDim.h}`
