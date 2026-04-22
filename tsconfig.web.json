@@ -1,5 +1,5 @@
 {
-  "compilerOptions": { "allowImportingTsExtensions": true,
+  "compilerOptions": {
     "composite": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
