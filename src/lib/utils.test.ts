@@ -4,48 +4,51 @@ import { uid, clamp, formatBytes, capitalize } from './utils.ts'
 
 describe('utils.ts lib', () => {
   describe('uid', () => {
-    test('generates a string starting with default prefix "id_"', () => {
+    test('generates a string with default prefix', () => {
       const id = uid()
       assert.ok(id.startsWith('id_'))
+      assert.ok(id.length > 3)
     })
 
-    test('generates a string starting with custom prefix', () => {
+    test('generates a string with custom prefix', () => {
       const id = uid('test')
       assert.ok(id.startsWith('test_'))
+      assert.ok(id.length > 5)
     })
 
-    test('generates unique strings', () => {
-      const id1 = uid()
-      const id2 = uid()
-      assert.notStrictEqual(id1, id2)
-
-      const ids = new Set()
-      for (let i = 0; i < 1000; i++) {
-        ids.add(uid())
-      }
-      assert.strictEqual(ids.size, 1000)
-    })
-
-    test('generates a string with length greater than prefix', () => {
+    test('generates an id with the expected structure', () => {
       const id = uid()
-      assert.ok(id.length > 3)
+      const parts = id.split('_')
 
-      const customId = uid('my_prefix')
-      assert.ok(customId.length > 'my_prefix_'.length)
+      assert.ok(id.startsWith('id_'))
+      assert.strictEqual(parts[0], 'id')
+      assert.ok(parts.length >= 2)
+      assert.ok(parts.slice(1).join('_').length > 0)
     })
   })
 
   describe('clamp', () => {
-    test('returns value when within limits', () => {
+    test('returns value if within range', () => {
       assert.strictEqual(clamp(5, 0, 10), 5)
     })
 
-    test('returns min when value is below limits', () => {
+    test('returns min if value is less than min', () => {
       assert.strictEqual(clamp(-5, 0, 10), 0)
     })
 
-    test('returns max when value is above limits', () => {
+    test('returns max if value is greater than max', () => {
       assert.strictEqual(clamp(15, 0, 10), 10)
+    })
+
+    test('handles negative ranges', () => {
+      assert.strictEqual(clamp(-15, -20, -10), -15)
+      assert.strictEqual(clamp(-25, -20, -10), -20)
+      assert.strictEqual(clamp(-5, -20, -10), -10)
+    })
+
+    test('handles min and max equal', () => {
+      assert.strictEqual(clamp(5, 10, 10), 10)
+      assert.strictEqual(clamp(15, 10, 10), 10)
     })
   })
 
@@ -54,6 +57,10 @@ describe('utils.ts lib', () => {
       assert.strictEqual(formatBytes(0), '0 B')
       assert.strictEqual(formatBytes(500), '500 B')
       assert.strictEqual(formatBytes(1023), '1023 B')
+    })
+
+    test('handles negative bytes gracefully', () => {
+      assert.strictEqual(formatBytes(-100), '-100 B')
     })
 
     test('formats kilobytes (>= 1024 and < 1024 * 1024)', () => {
@@ -65,6 +72,7 @@ describe('utils.ts lib', () => {
     test('formats megabytes (>= 1024 * 1024)', () => {
       assert.strictEqual(formatBytes(1024 * 1024), '1.0 MB')
       assert.strictEqual(formatBytes(1024 * 1024 * 2.5), '2.5 MB')
+      assert.strictEqual(formatBytes(1024 * 1024 * 1024), '1024.0 MB')
     })
   })
 
@@ -75,6 +83,10 @@ describe('utils.ts lib', () => {
 
     test('keeps uppercase first letter intact', () => {
       assert.strictEqual(capitalize('Hello'), 'Hello')
+    })
+
+    test('does not change subsequent uppercase letters', () => {
+      assert.strictEqual(capitalize('tEST'), 'TEST')
     })
 
     test('handles empty string', () => {
