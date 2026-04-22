@@ -68,6 +68,7 @@ function InlineSketchToolbar({
             tool === 'pen' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
           )}
           title="Pen"
+          aria-label="Pen"
         >
           <Pen size={13} />
         </button>
@@ -78,6 +79,7 @@ function InlineSketchToolbar({
             tool === 'eraser' ? 'bg-accent/20 text-accent' : 'text-text-dim hover:text-text hover:bg-surface-3'
           )}
           title="Eraser"
+          aria-label="Eraser"
         >
           <Eraser size={13} />
         </button>
@@ -91,6 +93,7 @@ function InlineSketchToolbar({
               className="h-6 w-6 rounded-full border border-border-strong"
               style={{ background: color }}
               title="Pen color"
+              aria-label={`Pen color: ${color}`}
             />
           }
         />
@@ -104,6 +107,7 @@ function InlineSketchToolbar({
                 size === s ? 'bg-surface-3 text-accent' : 'text-text-dim hover:bg-surface-3'
               )}
               title={`${s}px`}
+              aria-label={`Pen size ${s}px`}
             >
               <span
                 className="rounded-full bg-current"
@@ -118,6 +122,7 @@ function InlineSketchToolbar({
           onClick={undo}
           className="h-7 w-7 rounded text-text-dim hover:text-text hover:bg-surface-3 flex items-center justify-center"
           title="Undo"
+          aria-label="Undo"
           disabled={historyLength === 0}
         >
           <RotateCcw size={13} />
@@ -129,6 +134,7 @@ function InlineSketchToolbar({
           }}
           className="h-7 w-7 rounded text-text-dim hover:text-danger hover:bg-danger/10 flex items-center justify-center"
           title="Clear sketch"
+          aria-label="Clear sketch"
         >
           <Trash2 size={13} />
         </button>
@@ -136,6 +142,7 @@ function InlineSketchToolbar({
           onClick={() => deleteNode()}
           className="h-7 px-2 rounded text-[11px] text-text-dim hover:text-danger hover:bg-danger/10"
           title="Remove sketch block"
+          aria-label="Remove sketch block"
         >
           Remove
         </button>
