@@ -19,120 +19,6 @@ interface ImageInputAreaProps {
   onSubmit(): void
 }
 
-function ImagePreview({ imageInput, onClear }: { imageInput: ImageInputState; onClear: () => void }) {
-  return (
-    <div className="flex items-center gap-3 p-2">
-      <img
-        src={imageInput.previewUrl}
-        alt={imageInput.filename}
-        className="h-14 w-14 rounded-md object-cover ring-1 ring-border/60"
-        onError={(e) => {
-          e.currentTarget.style.opacity = '0.4'
-        }}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-xs text-text">{imageInput.filename}</p>
-        <p className="text-[10px] text-text-mute">
-          {imageInput.remoteUrl
-            ? 'Remote URL'
-            : imageInput.bytesBase64
-              ? `${((imageInput.bytesBase64.length * 0.75) / 1024).toFixed(0)} KB · uploaded`
-              : ''}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onClear}
-        className="rounded p-1 text-text-mute hover:bg-surface-3 hover:text-text"
-        title="Clear image"
-      >
-        <X size={12} />
-      </button>
-    </div>
-  )
-}
-
-function EmptyDropzone({ onUploadClick }: { onUploadClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onUploadClick}
-      className="flex w-full flex-col items-center justify-center gap-1.5 px-3 py-4 text-center"
-    >
-      <Upload size={18} className="text-text-mute" />
-      <p className="text-xs text-text-dim">
-        Drop an image, paste a URL below, or click to upload
-      </p>
-      <p className="text-[10px] text-text-mute">PNG, JPG, WebP, GIF · max 10 MB</p>
-    </button>
-  )
-}
-
-function ImageUrlInputArea({
-  imageUrlInput,
-  onUrlChange,
-  onApplyUrl
-}: {
-  imageUrlInput: string
-  onUrlChange: (v: string) => void
-  onApplyUrl: () => void
-}) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <Link2 size={12} className="text-text-mute shrink-0" />
-      <input
-        type="url"
-        value={imageUrlInput}
-        onChange={(e) => onUrlChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            onApplyUrl()
-          }
-        }}
-        placeholder="…or paste a public image URL"
-        className="flex-1 rounded bg-surface-1/70 px-2 py-1 text-[12px] text-text outline-none ring-1 ring-border/60 placeholder:text-text-mute focus:ring-accent/50"
-      />
-      <button
-        type="button"
-        onClick={onApplyUrl}
-        disabled={!imageUrlInput.trim()}
-        className="rounded bg-surface-3/80 px-2 py-1 text-[10px] font-medium text-text-dim hover:bg-surface-3 hover:text-text disabled:opacity-40"
-        title="Use this URL"
-      >
-        Use
-      </button>
-    </div>
-  )
-}
-
-function ImageSubmitButton({
-  imageInput,
-  loading,
-  providerLabel,
-  onSubmit
-}: {
-  imageInput: ImageInputState | null
-  loading: boolean
-  providerLabel: string
-  onSubmit: () => void
-}) {
-  return (
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={!imageInput || loading}
-        className="flex h-7 items-center gap-1.5 rounded-md bg-accent/15 px-2.5 text-xs font-medium text-accent hover:bg-accent/25 disabled:opacity-40"
-        title={`Find similar images on ${providerLabel}`}
-      >
-        {loading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
-        Find similar
-      </button>
-    </div>
-  )
-}
-
 export function ImageInputArea({
   imageInput,
   imageUrlInput,
@@ -163,9 +49,46 @@ export function ImageInputArea({
         )}
       >
         {imageInput ? (
-          <ImagePreview imageInput={imageInput} onClear={onClear} />
+          <div className="flex items-center gap-3 p-2">
+            <img
+              src={imageInput.previewUrl}
+              alt={imageInput.filename}
+              className="h-14 w-14 rounded-md object-cover ring-1 ring-border/60"
+              onError={(e) => {
+                e.currentTarget.style.opacity = '0.4'
+              }}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs text-text">{imageInput.filename}</p>
+              <p className="text-[10px] text-text-mute">
+                {imageInput.remoteUrl
+                  ? 'Remote URL'
+                  : imageInput.bytesBase64
+                    ? `${((imageInput.bytesBase64.length * 0.75) / 1024).toFixed(0)} KB · uploaded`
+                    : ''}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClear}
+              className="rounded p-1 text-text-mute hover:bg-surface-3 hover:text-text"
+              title="Clear image"
+            >
+              <X size={12} />
+            </button>
+          </div>
         ) : (
-          <EmptyDropzone onUploadClick={() => fileInputRef.current?.click()} />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex w-full flex-col items-center justify-center gap-1.5 px-3 py-4 text-center"
+          >
+            <Upload size={18} className="text-text-mute" />
+            <p className="text-xs text-text-dim">
+              Drop an image, paste a URL below, or click to upload
+            </p>
+            <p className="text-[10px] text-text-mute">PNG, JPG, WebP, GIF · max 10 MB</p>
+          </button>
         )}
         <input
           ref={fileInputRef}
@@ -180,18 +103,44 @@ export function ImageInputArea({
         />
       </div>
 
-      <ImageUrlInputArea
-        imageUrlInput={imageUrlInput}
-        onUrlChange={onUrlChange}
-        onApplyUrl={onApplyUrl}
-      />
+      <div className="flex items-center gap-1.5">
+        <Link2 size={12} className="text-text-mute shrink-0" />
+        <input
+          type="url"
+          value={imageUrlInput}
+          onChange={(e) => onUrlChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              onApplyUrl()
+            }
+          }}
+          placeholder="…or paste a public image URL"
+          className="flex-1 rounded bg-surface-1/70 px-2 py-1 text-[12px] text-text outline-none ring-1 ring-border/60 placeholder:text-text-mute focus:ring-accent/50"
+        />
+        <button
+          type="button"
+          onClick={onApplyUrl}
+          disabled={!imageUrlInput.trim()}
+          className="rounded bg-surface-3/80 px-2 py-1 text-[10px] font-medium text-text-dim hover:bg-surface-3 hover:text-text disabled:opacity-40"
+          title="Use this URL"
+        >
+          Use
+        </button>
+      </div>
 
-      <ImageSubmitButton
-        imageInput={imageInput}
-        loading={loading}
-        providerLabel={providerLabel}
-        onSubmit={onSubmit}
-      />
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={!imageInput || loading}
+          className="flex h-7 items-center gap-1.5 rounded-md bg-accent/15 px-2.5 text-xs font-medium text-accent hover:bg-accent/25 disabled:opacity-40"
+          title={`Find similar images on ${providerLabel}`}
+        >
+          {loading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+          Find similar
+        </button>
+      </div>
     </div>
   )
 }

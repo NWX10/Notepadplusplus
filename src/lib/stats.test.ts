@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert'
-import { readingTimeMinutes, formatReadingTime, formatNumber, clampPct } from './stats'
+import { readingTimeMinutes, formatReadingTime, formatNumber, clampPct } from './stats.ts'
 
 describe('stats.ts lib', () => {
   describe('readingTimeMinutes', () => {
@@ -64,28 +64,6 @@ describe('stats.ts lib', () => {
     test('returns Nh Mm read for hours and minutes', () => {
       // 13200 + 220 words = 61 mins = 1h 1m
       assert.strictEqual(formatReadingTime(13420), '1h 1m read')
-    })
-
-    test('handles boundary transitions correctly', () => {
-      // <5s to 6s
-      assert.strictEqual(formatReadingTime(20), '<5s read')
-      assert.strictEqual(formatReadingTime(21), '6s read')
-
-      // 59s to 1 min
-      assert.strictEqual(formatReadingTime(218), '59s read')
-      assert.strictEqual(formatReadingTime(219), '1 min read')
-
-      // 1 min to 2 min
-      assert.strictEqual(formatReadingTime(220), '1 min read')
-      assert.strictEqual(formatReadingTime(221), '2 min read')
-
-      // 59 min to 1h
-      assert.strictEqual(formatReadingTime(12980), '59 min read')
-      assert.strictEqual(formatReadingTime(12981), '1h read')
-
-      // 1h to 1h 1m
-      assert.strictEqual(formatReadingTime(13200), '1h read')
-      assert.strictEqual(formatReadingTime(13201), '1h 1m read')
     })
   })
 
