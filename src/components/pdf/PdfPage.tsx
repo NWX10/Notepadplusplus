@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getStroke } from 'perfect-freehand'
-import { Trash2, Type } from 'lucide-react'
-import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type {
   OverlayStroke,
   PdfHighlight,
@@ -11,6 +10,9 @@ import type {
 import { uid } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import { initPdfjs } from '@/lib/pdfjs'
+import { PdfHighlightItem } from './PdfHighlightItem'
+import { PdfNoteItem } from './PdfNoteItem'
+import { usePdfPageRender } from './usePdfPageRender'
 
 export type PdfTool = 'select' | 'pen' | 'eraser' | 'highlight' | 'underline' | 'strikethrough' | 'note'
 
@@ -73,61 +75,13 @@ function PdfPageInner({
   active,
   onActivate
 }: PdfPageProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [page, setPage] = useState<PDFPageProxy | null>(null)
-  const [pageDim, setPageDim] = useState<{ w: number; h: number }>({ w: 612, h: 792 })
-  const [renderError, setRenderError] = useState<string | null>(null)
+  const { canvasRef, pageDim, renderError } = usePdfPageRender(doc, pageNumber, scale)
   const [drawing, setDrawing] = useState<OverlayStroke | null>(null)
   const [drawingHighlight, setDrawingHighlight] = useState<PdfHighlight | null>(null)
   const highlightAnchorRef = useRef<{ x: number; y: number; baseHeight: number } | null>(null)
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
   const [draggingNote, setDraggingNote] = useState<{ id: string; offX: number; offY: number } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    void doc.getPage(pageNumber).then((p) => {
-      if (cancelled) return
-      setPage(p)
-      const viewport = p.getViewport({ scale: 1 })
-      setPageDim({ w: viewport.width, h: viewport.height })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [doc, pageNumber])
-
-  useEffect(() => {
-    if (!page || !canvasRef.current) return
-    const canvas = canvasRef.current
-    const dpr = Math.max(1, window.devicePixelRatio || 1)
-    const viewport = page.getViewport({ scale: scale * dpr })
-    canvas.width = viewport.width
-    canvas.height = viewport.height
-    canvas.style.width = `${viewport.width / dpr}px`
-    canvas.style.height = `${viewport.height / dpr}px`
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    setRenderError(null)
-    const task = page.render({
-      canvas,
-      canvasContext: ctx,
-      viewport
-    })
-    task.promise.catch((err) => {
-      if (err?.name === 'RenderingCancelledException') return
-      setRenderError(err?.message ?? 'Render failed')
-    })
-    return () => {
-      try {
-        task.cancel()
-      } catch {
-        // ignore cancellation race
-      }
-    }
-  }, [page, scale])
 
   const baseStrokes = data?.strokes ?? []
   const baseHighlights = data?.highlights ?? []
@@ -409,45 +363,9 @@ function PdfPageInner({
         width={displayWidth}
         height={displayHeight}
       >
-        {baseHighlights.map((h) => {
-          if (h.kind === 'highlight') {
-            return (
-              <rect
-                key={h.id}
-                x={h.x}
-                y={h.y}
-                width={h.width}
-                height={h.height}
-                fill={h.color}
-                fillOpacity={0.32}
-              />
-            )
-          }
-          if (h.kind === 'underline') {
-            return (
-              <line
-                key={h.id}
-                x1={h.x}
-                x2={h.x + h.width}
-                y1={h.y + h.height}
-                y2={h.y + h.height}
-                stroke={h.color}
-                strokeWidth={Math.max(1, h.height * 0.18)}
-              />
-            )
-          }
-          return (
-            <line
-              key={h.id}
-              x1={h.x}
-              x2={h.x + h.width}
-              y1={h.y + h.height / 2}
-              y2={h.y + h.height / 2}
-              stroke={h.color}
-              strokeWidth={Math.max(1, h.height * 0.16)}
-            />
-          )
-        })}
+        {baseHighlights.map((h) => (
+          <PdfHighlightItem key={h.id} highlight={h} />
+        ))}
         {drawingHighlight && drawingHighlight.kind === 'highlight' ? (
           <rect
             x={drawingHighlight.x}
@@ -505,80 +423,22 @@ function PdfPageInner({
           surrounding div uses pointer-events-none so the rest of the page area
           still passes events through to the interactive SVG below. */}
       <div className="pointer-events-none absolute inset-0">
-        {baseNotes.map((note) => {
-          const left = (note.x / pageDim.w) * 100
-          const top = (note.y / pageDim.h) * 100
-          const w = (note.width / pageDim.w) * 100
-          const h = (note.height / pageDim.h) * 100
-          const isEditing = editingNoteId === note.id
-          return (
-            <div
-              key={note.id}
-              className={cn(
-                'absolute rounded-md border text-[12px] shadow-soft',
-                'pointer-events-auto select-text'
-              )}
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-                width: `${w}%`,
-                height: `${h}%`,
-                background: note.background ?? 'rgba(255, 248, 187, 0.96)',
-                color: note.color,
-                borderColor: 'rgba(0,0,0,0.12)',
-                cursor:
-                  toolSettings.tool === 'select' || toolSettings.tool === 'note'
-                    ? 'move'
-                    : 'default'
-              }}
-              onPointerDown={(e) => dragNoteStart(e, note)}
-              onPointerMove={dragNoteMove}
-              onPointerUp={dragNoteEnd}
-              onDoubleClick={() => setEditingNoteId(note.id)}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex h-full flex-col">
-                <div className="flex items-center justify-between border-b border-black/10 bg-black/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-black/60">
-                  <span className="flex items-center gap-1">
-                    <Type size={10} /> Note
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Delete note"
-                    title="Delete note"
-                    className="rounded p-0.5 text-black/50 hover:bg-black/10 hover:text-danger transition-colors"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      deleteNote(note.id)
-                    }}
-                  >
-                    <Trash2 size={11} />
-                  </button>
-                </div>
-                {isEditing ? (
-                  <textarea
-                    autoFocus
-                    className="flex-1 w-full resize-none bg-transparent p-1.5 text-[12px] outline-none"
-                    value={note.text}
-                    placeholder="Type a note…"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onChange={(e) => updateNote(note.id, { text: e.target.value })}
-                    onBlur={() => setEditingNoteId(null)}
-                    style={{ color: note.color, fontSize: note.fontSize }}
-                  />
-                ) : (
-                  <div
-                    className="flex-1 overflow-hidden whitespace-pre-wrap break-words p-1.5"
-                    style={{ color: note.color, fontSize: note.fontSize }}
-                  >
-                    {note.text || <span className="text-black/40">Double click to edit</span>}
-                  </div>
-                )}
-              </div>
-            </div>
-          )
-        })}
+        {baseNotes.map((note) => (
+          <PdfNoteItem
+            key={note.id}
+            note={note}
+            pageDim={pageDim}
+            tool={toolSettings.tool}
+            isEditing={editingNoteId === note.id}
+            onDragStart={(e) => dragNoteStart(e, note)}
+            onDragMove={dragNoteMove}
+            onDragEnd={dragNoteEnd}
+            onDoubleClick={() => setEditingNoteId(note.id)}
+            onDelete={() => deleteNote(note.id)}
+            onUpdate={(text) => updateNote(note.id, { text })}
+            onBlur={() => setEditingNoteId(null)}
+          />
+        ))}
       </div>
 
       <div className="pointer-events-none absolute -left-10 top-2 text-xs font-mono text-text-dim">

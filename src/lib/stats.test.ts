@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert'
-import { readingTimeMinutes, formatReadingTime, formatNumber, clampPct } from './stats.ts'
+import { readingTimeMinutes, formatReadingTime, formatNumber, clampPct } from './stats'
 
 describe('stats.ts lib', () => {
   describe('readingTimeMinutes', () => {

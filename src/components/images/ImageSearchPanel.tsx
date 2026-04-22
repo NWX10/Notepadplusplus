@@ -59,6 +59,11 @@ export function ImageSearchPanel({
   const abortRef = useRef<AbortController | null>(null)
   const activeTab = useTabsStore((s) => s.tabs.find((t) => t.id === s.activeId) ?? null)
 
+  const stateRef = useRef({ submitted, mode })
+  useEffect(() => {
+    stateRef.current = { submitted, mode }
+  }, [submitted, mode])
+
   useEffect(() => {
     return () => {
       if (imageInput?.previewUrl?.startsWith('blob:')) {
@@ -70,16 +75,17 @@ export function ImageSearchPanel({
   useEffect(() => {
     if (!open) return
     setError(null)
-    if (initialQuery && initialQuery.trim() && initialQuery !== submitted) {
+    let targetMode = stateRef.current.mode
+    if (initialQuery && initialQuery.trim() && initialQuery !== stateRef.current.submitted) {
       setQuery(initialQuery)
       setSubmitted(initialQuery)
       setMode('text')
+      targetMode = 'text'
     }
     const t = window.setTimeout(() => {
-      if (mode === 'text') inputRef.current?.focus()
+      if (targetMode === 'text') inputRef.current?.focus()
     }, 80)
     return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialQuery])
 
   const runTextSearch = useCallback(
