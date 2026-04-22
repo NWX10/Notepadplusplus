@@ -8,6 +8,7 @@
     "jsx": "react-jsx",
     "useDefineForClassFields": true,
     "strict": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
