@@ -37,7 +37,6 @@ describe('wordCount.ts', () => {
           }
         ]
       }
-      // "He" + "llo w" + "orld" = "Hello world" -> 2 words
       assert.strictEqual(plainTextWordCount(doc), 2)
     })
 
@@ -55,7 +54,6 @@ describe('wordCount.ts', () => {
           }
         ]
       }
-      // "Hello" and "world" in separate paragraphs, so they should be 2 words.
       assert.strictEqual(plainTextWordCount(doc), 2)
     })
 
@@ -99,7 +97,6 @@ describe('wordCount.ts', () => {
           }
         ]
       }
-      // "مرحبا بك في العالم" is 4 words in Arabic.
       assert.strictEqual(plainTextWordCount(doc), 4)
     })
 
@@ -109,22 +106,55 @@ describe('wordCount.ts', () => {
         content: [
           {
             type: 'paragraph',
-            content: [{ type: 'text', text: 'The twenty-first century\'s tech is well-known.' }]
+            content: [{ type: 'text', text: "The twenty-first century's tech is well-known." }]
           }
         ]
       }
-      // "The", "twenty-first", "century's", "tech", "is", "well-known"
       assert.strictEqual(plainTextWordCount(doc), 6)
     })
   })
 
   describe('plainTextCharCount', () => {
-    test('returns 0 for falsy input', () => {
+    test('returns 0 for falsy values', () => {
       assert.strictEqual(plainTextCharCount(null), 0)
       assert.strictEqual(plainTextCharCount(undefined), 0)
+      assert.strictEqual(plainTextCharCount(''), 0)
     })
 
-    test('counts chars correctly including spaces between blocks', () => {
+    test('returns 0 for an empty document structure', () => {
+      assert.strictEqual(plainTextCharCount({ type: 'doc', content: [] }), 0)
+    })
+
+    test('returns correct count for a single block node', () => {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'text', text: 'Hello' }]
+          }
+        ]
+      }
+      assert.strictEqual(plainTextCharCount(doc), 5)
+    })
+
+    test('returns correct count for formatted text split across nodes in the same block', () => {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'hel' },
+              { type: 'text', text: 'lo' }
+            ]
+          }
+        ]
+      }
+      assert.strictEqual(plainTextCharCount(doc), 5)
+    })
+
+    test('returns correct count with space separating multiple block nodes', () => {
       const doc = {
         type: 'doc',
         content: [
@@ -134,11 +164,51 @@ describe('wordCount.ts', () => {
           },
           {
             type: 'paragraph',
-            content: [{ type: 'text', text: 'world' }]
+            content: [{ type: 'text', text: 'World' }]
           }
         ]
       }
-      // "Hello world".length = 11
+      assert.strictEqual(plainTextCharCount(doc), 11)
+    })
+
+    test('returns correct count handling hardBreak', () => {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Hello' },
+              { type: 'hardBreak' },
+              { type: 'text', text: 'World' }
+            ]
+          }
+        ]
+      }
+      assert.strictEqual(plainTextCharCount(doc), 11)
+    })
+
+    test('ignores empty text nodes and empty blocks correctly', () => {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'text', text: 'Hello' }]
+          },
+          {
+            type: 'paragraph',
+            content: []
+          },
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: '' },
+              { type: 'text', text: 'World' }
+            ]
+          }
+        ]
+      }
       assert.strictEqual(plainTextCharCount(doc), 11)
     })
   })
