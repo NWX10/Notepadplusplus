@@ -16,6 +16,7 @@ import {
 import { ColorSwatch } from '@/components/ui/ColorSwatch'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { COLOR_SWATCHES } from '@/lib/fonts'
+import { confirm } from '@/store/confirm'
 import { cn } from '@/lib/cn'
 import { ipc } from '@/lib/ipc'
 import { log } from '@/lib/logger'
@@ -228,7 +229,14 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
   )
   const previewPath = drawing ? strokeToPath(drawing, smoothing, pressureSensitive) : null
 
-  const clearAll = useCallback(() => {
+  const clearAll = useCallback(async () => {
+    const ok = await confirm({
+      title: 'Clear drawing?',
+      description: 'This action cannot be undone.',
+      confirmLabel: 'Clear',
+      tone: 'danger'
+    })
+    if (!ok) return
     pushHistory(strokesRef.current)
     emit([])
   }, [pushHistory, emit])
@@ -319,7 +327,7 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
         }
       } else if (k === 'c' && e.shiftKey === false) {
         e.preventDefault()
-        clearAll()
+        void clearAll()
       }
     }
     window.addEventListener('keydown', onKey, true)
