@@ -22,6 +22,7 @@ import { log } from '@/lib/logger'
 import { toast } from '@/store/toasts'
 import { useSettingsStore } from '@/store/settings'
 import type { OverlayDoc, OverlayStroke } from '@shared/types'
+import { strokesFingerprint } from '@/lib/overlayFingerprint'
 
 interface DrawingOverlayProps {
   active: boolean
@@ -85,20 +86,15 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     strokesRef.current = strokes
   }, [strokes])
 
-  const seededRef = useRef<OverlayDoc | null | undefined>(undefined)
+  const syncedFpRef = useRef<string>(strokesFingerprint(initial))
   useEffect(() => {
-    if (seededRef.current === initial) return
-    if (seededRef.current === undefined) {
-      seededRef.current = initial
-      return
-    }
-    seededRef.current = initial
+    const fp = strokesFingerprint(initial)
+    if (fp === syncedFpRef.current) return
+    syncedFpRef.current = fp
     const incoming = initial?.strokes ?? []
-    if (incoming.length !== strokesRef.current.length) {
-      setStrokes(incoming)
-      setPast([])
-      setFuture([])
-    }
+    setStrokes(incoming)
+    setPast([])
+    setFuture([])
   }, [initial])
 
   useEffect(() => {

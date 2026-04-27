@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert'
-import { plainTextWordCount, plainTextCharCount } from './wordCount.ts'
+import { plainTextWordCount, plainTextCharCount } from './wordCount'
 
 describe('wordCount.ts', () => {
   describe('plainTextWordCount', () => {
