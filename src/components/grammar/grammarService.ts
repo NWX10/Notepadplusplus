@@ -13,6 +13,12 @@ export interface GrammarResult {
   language: string
 }
 
+export function isGrammarCheckEnabled(
+  settings: { languageToolEnabled?: boolean } | null | undefined
+): boolean {
+  return settings?.languageToolEnabled !== false
+}
+
 interface CheckParams {
   text: string
   language: string

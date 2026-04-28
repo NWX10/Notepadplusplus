@@ -19,7 +19,7 @@ import { BlockDirection } from './extensions/BlockDirection'
 import { SearchHighlight } from './extensions/SearchHighlight'
 import { ipc } from '@/lib/ipc'
 import type { ScriptId } from '@shared/types'
-import { detectLanguage } from '@/lib/languages'
+import { getAutoDetectedBlockDirection, type BlockDirectionValue } from '@/lib/languages'
 import { Extension } from '@tiptap/core'
 import { Plugin } from '@tiptap/pm/state'
 import { makeGrammarPlugin } from '../grammar/decorations'
@@ -36,6 +36,7 @@ interface EditorComponentProps {
   spellcheck?: boolean
   pageWidthPx?: number
   lineHeight?: number
+  autoRtlDetect?: boolean
 }
 
 const GrammarDecorations = Extension.create({
@@ -71,9 +72,15 @@ export function EditorComponent({
   defaultFontSizePx,
   spellcheck = false,
   pageWidthPx = 840,
-  lineHeight = 1.7
+  lineHeight = 1.7,
+  autoRtlDetect = true
 }: EditorComponentProps) {
   const lastScriptIdRef = useRef<ScriptId>(scriptId)
+  const autoRtlDetectRef = useRef(autoRtlDetect)
+
+  useEffect(() => {
+    autoRtlDetectRef.current = autoRtlDetect
+  }, [autoRtlDetect])
 
   const extensions = useMemo(
     () => [
@@ -143,9 +150,14 @@ export function EditorComponent({
             (node.type.name === 'paragraph' || node.type.name === 'heading') &&
             node.textContent.length > 0
           ) {
-            const currentDir = (node.attrs as { dir?: string | null }).dir ?? null
-            const lang = detectLanguage(node.textContent)
-            const desired = lang === 'ar' ? 'rtl' : null
+            const rawDir = (node.attrs as { dir?: unknown }).dir
+            const currentDir: BlockDirectionValue =
+              rawDir === 'ltr' || rawDir === 'rtl' ? rawDir : null
+            const desired = getAutoDetectedBlockDirection({
+              text: node.textContent,
+              currentDir,
+              enabled: autoRtlDetectRef.current
+            })
             if (desired !== currentDir && (currentDir === null || currentDir === 'rtl')) {
               const tr = ed.state.tr.setNodeMarkup(sel.$from.before(), null, {
                 ...node.attrs,

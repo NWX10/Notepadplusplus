@@ -394,29 +394,28 @@ export function registerPdfHandlers(): void {
     if (meta.kind !== 'pdf') throw new Error('Document is not a PDF')
     const annotations = await readAnnotations(input.id)
     const pdfPath = getScriptPdfPath(input.id)
-    let pageCount = meta.pdfPageCount ?? 0
-    let bytesBase64 = ''
     try {
       const { bytes, pageCount: cachedPageCount } = await readPdfBytes(input.id)
-      bytesBase64 = bytes.toString('base64')
-      pageCount = cachedPageCount
-      if (meta.pdfPageCount !== pageCount) {
-        meta.pdfPageCount = pageCount
+      const bytesBase64 = bytes.toString('base64')
+      if (meta.pdfPageCount !== cachedPageCount) {
+        meta.pdfPageCount = cachedPageCount
         await writeScriptMeta(meta)
       }
+      return {
+        id: input.id,
+        meta,
+        annotations,
+        fileUrl: pathToFileURL(pdfPath).toString(),
+        bytesBase64,
+        pageCount: cachedPageCount
+      }
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
       log.error('pdf', 'could not read PDF file', err)
       throw new Error(
-        `Could not read PDF file from disk: ${(err as Error).message}. The file may have been deleted or moved.`
+        `Could not read PDF file from disk: ${message}. The file may have been deleted or moved.`,
+        { cause: err }
       )
-    }
-    return {
-      id: input.id,
-      meta,
-      annotations,
-      fileUrl: pathToFileURL(pdfPath).toString(),
-      bytesBase64,
-      pageCount
     }
   })
 

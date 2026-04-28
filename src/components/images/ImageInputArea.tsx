@@ -91,7 +91,7 @@ function ImageUrlInputArea({
           }
         }}
         placeholder="…or paste a public image URL"
-        className="flex-1 rounded bg-surface-1/70 px-2 py-1 text-[12px] text-text outline-none ring-1 ring-border/60 placeholder:text-text-mute focus:ring-accent/50"
+        className="flex-1 rounded bg-surface/70 px-2 py-1 text-[12px] text-text outline-none ring-1 ring-border/60 placeholder:text-text-mute focus:ring-accent/50"
       />
       <button
         type="button"
@@ -159,7 +159,7 @@ export function ImageInputArea({
           'relative rounded-md border border-dashed transition-colors',
           isDragOver
             ? 'border-accent/70 bg-accent/10'
-            : 'border-border/70 bg-surface-1/40 hover:border-border'
+            : 'border-border/70 bg-surface/40 hover:border-border'
         )}
       >
         {imageInput ? (

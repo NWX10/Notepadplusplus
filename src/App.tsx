@@ -156,6 +156,7 @@ export default function App(): JSX.Element {
                         spellcheck={settings?.spellcheckEnabled ?? false}
                         pageWidthPx={settings?.pageWidth ?? 840}
                         lineHeight={settings?.defaultLineHeight ?? 1.7}
+                        autoRtlDetect={settings?.autoRtlDetect ?? true}
                       />
                     </motion.div>
                   </AnimatePresence>

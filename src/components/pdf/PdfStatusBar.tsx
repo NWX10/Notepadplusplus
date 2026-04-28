@@ -29,7 +29,7 @@ export const PdfStatusBar = memo(function PdfStatusBar({
   }, [annotations])
 
   return (
-    <div className="flex flex-shrink-0 items-center justify-between border-t border-border bg-surface-1/70 px-3 py-1.5 text-[11px] text-text-dim">
+    <div className="flex flex-shrink-0 items-center justify-between border-t border-border bg-surface/70 px-3 py-1.5 text-[11px] text-text-dim">
       <span className="flex items-center gap-3">
         <span>
           PDF · Page {currentPage} of {pageCount || '—'}

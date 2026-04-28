@@ -75,14 +75,14 @@ export function PdfViewer({ scriptId, title }: PdfViewerProps): JSX.Element {
       <div ref={containerRef} className="relative flex-1 overflow-auto">
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-bg/40 backdrop-blur-sm">
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-1/90 px-3 py-2 text-sm text-text-dim">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-surface/90 px-3 py-2 text-sm text-text-dim">
               <Loader2 size={14} className="animate-spin" />
               Loading PDF…
             </div>
           </div>
         )}
         {error && !loading && (
-          <div className="m-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
+          <div className="m-6 rounded-lg border border-warn/40 bg-warn/10 p-4 text-sm text-warn">
             <div className="font-semibold">Could not open PDF</div>
             <div className="mt-1 text-text-dim">{error}</div>
           </div>
@@ -112,7 +112,7 @@ export function PdfViewer({ scriptId, title }: PdfViewerProps): JSX.Element {
           </div>
         )}
         {pdfDoc && !doc && !error && !loading && (
-          <div className="m-6 rounded-lg border border-border bg-surface-1/70 p-4 text-sm text-text-dim">
+          <div className="m-6 rounded-lg border border-border bg-surface/70 p-4 text-sm text-text-dim">
             Preparing renderer…
           </div>
         )}

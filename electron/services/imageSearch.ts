@@ -398,7 +398,7 @@ export async function downloadImage(input: DownloadInput): Promise<DownloadOutpu
     Referer: input.referer ?? `${url.protocol}//${url.host}/`
   }
 
-  let lastErr: Error | null = null
+  let lastErr: Error | undefined
 
   // 1. Try Node's native fetch (no Chromium restrictions)
   try {
@@ -448,7 +448,8 @@ export async function downloadImage(input: DownloadInput): Promise<DownloadOutpu
     const err = e as Error
     log.error('downloadImage', 'Both fetchers failed for', input.url, '-', err.message)
     throw new Error(
-      `Could not download image (${url.host}). ${lastErr?.message ?? err.message}`
+      `Could not download image (${url.host}). ${lastErr?.message ?? err.message}`,
+      { cause: e }
     )
   }
 }

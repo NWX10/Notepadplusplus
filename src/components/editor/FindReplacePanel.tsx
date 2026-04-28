@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ChevronDown,
@@ -26,7 +26,7 @@ export function FindReplacePanel({ editor, open, mode, onClose }: FindReplacePan
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [wholeWord, setWholeWord] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [tick, setTick] = useState(0)
+  const [, setTick] = useState(0)
   const queryRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {

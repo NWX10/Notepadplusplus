@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Editor } from '@tiptap/react'
 import { Check, Languages, Loader2, RefreshCcw, X, AlertTriangle, Sparkles } from 'lucide-react'
-import { checkGrammar, type GrammarMatch } from './grammarService'
+import { checkGrammar, isGrammarCheckEnabled, type GrammarMatch } from './grammarService'
 import { grammarPluginKey, offsetsToRanges, plainTextWithMap, type GrammarRange } from './decorations'
 import { detectLanguage, GRAMMAR_LANGUAGES } from '@/lib/languages'
 import { useSettingsStore } from '@/store/settings'
@@ -29,10 +29,19 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [lastChecked, setLastChecked] = useState<number | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const enabled = isGrammarCheckEnabled(settings)
 
   const runCheck = useCallback(async () => {
     if (!editor || !settings) return
     abortRef.current?.abort()
+    if (!isGrammarCheckEnabled(settings)) {
+      setIssues([])
+      setLoading(false)
+      setError(null)
+      setLastChecked(null)
+      editor.view.dispatch(editor.state.tr.setMeta(grammarPluginKey, { type: 'clear' }))
+      return
+    }
     const controller = new AbortController()
     abortRef.current = controller
     setLoading(true)
@@ -137,7 +146,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
             />
             <button
               onClick={runCheck}
-              disabled={loading}
+              disabled={loading || !enabled}
               className="ml-auto h-7 px-2.5 rounded-md bg-surface-3 text-xs flex items-center gap-1.5 hover:bg-surface text-text-dim hover:text-text disabled:opacity-40"
             >
               {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCcw size={12} />}
@@ -148,13 +157,18 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
             {loading && issues.length === 0 && (
               <div className="text-center text-text-mute text-xs py-12">Checking your text...</div>
             )}
+            {!enabled && (
+              <div className="text-center text-text-mute text-xs py-12 px-6">
+                Grammar checking is disabled in settings.
+              </div>
+            )}
             {error && (
               <div className="m-2 p-3 text-xs rounded-md bg-danger/10 text-danger flex items-start gap-2">
                 <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
                 <div>{error}</div>
               </div>
             )}
-            {!loading && !error && issues.length === 0 && (
+            {enabled && !loading && !error && issues.length === 0 && (
               <div className="text-center text-text-mute text-xs py-12 px-6">
                 <Check size={20} className="text-ok mx-auto mb-2" />
                 No issues. Your text looks great.

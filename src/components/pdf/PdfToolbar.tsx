@@ -71,7 +71,7 @@ export const PdfToolbar = memo(function PdfToolbar({
   onExportFlattened
 }: PdfToolbarProps): JSX.Element {
   return (
-    <div className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-surface-1/70 px-3 py-2">
+    <div className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-surface/70 px-3 py-2">
       <PdfToolSelector toolSettings={toolSettings} setTool={setTool} />
       <PdfToolSettingsPanel toolSettings={toolSettings} setToolSettings={setToolSettings} />
 

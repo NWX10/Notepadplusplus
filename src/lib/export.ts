@@ -30,7 +30,7 @@ function escapeHtml(s: string): string {
 
 function inlineToMarkdown(node: NodeJson): string {
   if (node.type === 'text' && typeof node.text === 'string') {
-    let text = node.text
+    const text = node.text
     const marks = node.marks ?? []
     let pre = ''
     let post = ''

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { getStroke } from 'perfect-freehand'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type {
@@ -197,7 +197,7 @@ function PdfPageInner({
       const dragWidth = maxX - minX
       // Direction-agnostic geometry: highlight stays one line tall by default,
       // but stretches vertically when the user drags across multiple lines.
-      let nextX = minX
+      const nextX = minX
       let nextY = drawingHighlight.y
       let nextHeight = drawingHighlight.height
       const verticalDelta = Math.abs(y - anchor.y)

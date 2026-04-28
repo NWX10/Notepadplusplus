@@ -82,7 +82,7 @@ export const SearchHighlight = Extension.create<{ onUpdate?(api: SearchAPI): voi
   },
 
   addProseMirrorPlugins() {
-    const ext = this
+    const onUpdate = this.options.onUpdate
     return [
       new Plugin<SearchPluginState>({
         key: searchKey,
@@ -153,7 +153,7 @@ export const SearchHighlight = Extension.create<{ onUpdate?(api: SearchAPI): voi
               view.dispatch(tr)
             }
           }
-          ext.options.onUpdate?.(api)
+          onUpdate?.(api)
           return {}
         }
       })

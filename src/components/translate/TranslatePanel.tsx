@@ -16,7 +16,12 @@ import { Select } from '@/components/ui/Select'
 import { useSettingsStore } from '@/store/settings'
 import { useLibraryStore } from '@/store/library'
 import { useTabsStore } from '@/store/tabs'
-import { TRANSLATE_LANGUAGES, detectLanguage } from '@/lib/languages'
+import {
+  TRANSLATE_LANGUAGES,
+  chooseTranslateTargetForSource,
+  detectLanguage,
+  normalizeTranslateTarget
+} from '@/lib/languages'
 import { translateText } from './translateService'
 import { ipc } from '@/lib/ipc'
 import { toast } from '@/store/toasts'
@@ -41,24 +46,32 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [provider, setProvider] = useState<'google' | 'mymemory' | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const sourceRef = useRef('')
+
+  useEffect(() => {
+    sourceRef.current = source
+  }, [source])
 
   useEffect(() => {
     if (!open || !editor) return
+    const configuredTarget = normalizeTranslateTarget(settings?.defaultTargetLanguage)
     const sel = editor.state.selection
+    let nextSource = sourceRef.current
     if (sel.from !== sel.to) {
-      const text = editor.state.doc.textBetween(sel.from, sel.to, '\n', '\n')
-      setSource(text)
+      nextSource = editor.state.doc.textBetween(sel.from, sel.to, '\n', '\n')
+      setSource(nextSource)
       setTarget('')
     } else {
-      setSource((prev) => {
-        if (!prev.trim()) {
-          const text = editor.getText().slice(0, 800)
-          return text.trim() ? text : prev
+      if (!nextSource.trim()) {
+        const text = editor.getText().slice(0, 800)
+        if (text.trim()) {
+          nextSource = text
+          setSource(nextSource)
         }
-        return prev
-      })
+      }
     }
-  }, [open, editor])
+    setTo(chooseTranslateTargetForSource(nextSource, configuredTarget))
+  }, [open, editor, settings?.defaultTargetLanguage])
 
   useEffect(() => {
     if (!open) {
