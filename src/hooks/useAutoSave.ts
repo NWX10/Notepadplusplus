@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { ipc } from '@/lib/ipc'
 import { debounce } from '@/lib/debounce'
+import { flushAndRemoveStaleTabSavers } from '@/lib/autoSaveTabCleanup'
 import { log } from '@/lib/logger'
 import { toast } from '@/store/toasts'
 import { useTabsStore } from '@/store/tabs'
@@ -44,29 +45,19 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
     [setSaving, markSaved, patchScriptMeta]
   )
 
-  // Reset debouncers when interval changes.
+  // Reset debouncers when interval changes. Flush so pending payloads are not dropped.
   useEffect(() => {
-    contentSavers.current.forEach((d) => d.cancel())
+    contentSavers.current.forEach((d) => d.flush())
     contentSavers.current.clear()
-    overlaySavers.current.forEach((d) => d.cancel())
+    overlaySavers.current.forEach((d) => d.flush())
     overlaySavers.current.clear()
   }, [autoSaveDebounceMs])
 
-  // Drop savers for tabs that no longer exist.
+  // Drop savers for tabs that no longer exist. Flush first so debounced writes
+  // are not lost when the user closes a tab before the save window elapses.
   useEffect(() => {
-    const live = new Set(liveTabIds)
-    for (const id of Array.from(contentSavers.current.keys())) {
-      if (!live.has(id)) {
-        contentSavers.current.get(id)?.cancel()
-        contentSavers.current.delete(id)
-      }
-    }
-    for (const id of Array.from(overlaySavers.current.keys())) {
-      if (!live.has(id)) {
-        overlaySavers.current.get(id)?.cancel()
-        overlaySavers.current.delete(id)
-      }
-    }
+    flushAndRemoveStaleTabSavers(contentSavers.current, liveTabIds)
+    flushAndRemoveStaleTabSavers(overlaySavers.current, liveTabIds)
   }, [liveTabIds])
 
   const scheduleContent = useCallback(
