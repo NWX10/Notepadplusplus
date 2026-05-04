@@ -15,7 +15,8 @@ interface UseAutoSaveResult {
 
 /**
  * Centralizes the debounced auto-saving logic for script content and drawing overlays.
- * Cleans up debouncers when tabs close and rebuilds them when the debounce window changes.
+ * Flushes pending writes before removing savers (tab closed) or clearing maps (debounce interval change)
+ * so work is not lost when the timer has not fired yet.
  */
 export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]): UseAutoSaveResult {
   const setSaving = useTabsStore((s) => s.setSaving)
@@ -46,9 +47,15 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
 
   // Reset debouncers when interval changes.
   useEffect(() => {
-    contentSavers.current.forEach((d) => d.cancel())
+    contentSavers.current.forEach((d) => {
+      d.flush()
+      d.cancel()
+    })
     contentSavers.current.clear()
-    overlaySavers.current.forEach((d) => d.cancel())
+    overlaySavers.current.forEach((d) => {
+      d.flush()
+      d.cancel()
+    })
     overlaySavers.current.clear()
   }, [autoSaveDebounceMs])
 
@@ -57,13 +64,17 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
     const live = new Set(liveTabIds)
     for (const id of Array.from(contentSavers.current.keys())) {
       if (!live.has(id)) {
-        contentSavers.current.get(id)?.cancel()
+        const saver = contentSavers.current.get(id)
+        saver?.flush()
+        saver?.cancel()
         contentSavers.current.delete(id)
       }
     }
     for (const id of Array.from(overlaySavers.current.keys())) {
       if (!live.has(id)) {
-        overlaySavers.current.get(id)?.cancel()
+        const saver = overlaySavers.current.get(id)
+        saver?.flush()
+        saver?.cancel()
         overlaySavers.current.delete(id)
       }
     }
