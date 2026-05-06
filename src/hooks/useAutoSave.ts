@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { ipc } from '@/lib/ipc'
-import { debounce } from '@/lib/debounce'
+import { debounce, type DebounceFlushResult } from '@/lib/debounce'
 import { log } from '@/lib/logger'
 import { toast } from '@/store/toasts'
 import { useTabsStore } from '@/store/tabs'
@@ -22,8 +22,8 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
   const markSaved = useTabsStore((s) => s.markSaved)
   const patchScriptMeta = useLibraryStore((s) => s.patchScriptMeta)
 
-  type ContentSaver = ((c: unknown) => void) & { cancel(): void; flush(): void }
-  type OverlaySaver = ((o: OverlayDoc | null) => void) & { cancel(): void; flush(): void }
+  type ContentSaver = ((c: unknown) => void) & { cancel(): void; flush(): DebounceFlushResult }
+  type OverlaySaver = ((o: OverlayDoc | null) => void) & { cancel(): void; flush(): DebounceFlushResult }
 
   const contentSavers = useRef<Map<ScriptId, ContentSaver>>(new Map())
   const overlaySavers = useRef<Map<ScriptId, OverlaySaver>>(new Map())

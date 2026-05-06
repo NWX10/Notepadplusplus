@@ -69,7 +69,7 @@ describe('debounce', () => {
     fn(42)
 
     // flush should immediately execute
-    fn.flush()
+    assert.strictEqual(fn.flush(), true)
     assert.strictEqual(count, 1)
     assert.deepStrictEqual(lastCallArgs, [42])
 
@@ -87,11 +87,28 @@ describe('debounce', () => {
     }, 100)
 
     // flush without any preceding call
-    fn.flush()
+    assert.strictEqual(fn.flush(), false)
     assert.strictEqual(count, 0)
 
     // ensure timers tick doesn't trigger anything either
     mock.timers.tick(100)
     assert.strictEqual(count, 0)
+  })
+
+  test('flush() returns a Promise when the debounced function is async', async () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    let last = 0
+    const fn = debounce(async (n: number) => {
+      last = n
+    }, 100)
+
+    fn(7)
+    const out = fn.flush()
+    assert.ok(out instanceof Promise)
+    await out
+    assert.strictEqual(last, 7)
+
+    mock.timers.tick(100)
+    assert.strictEqual(last, 7)
   })
 })

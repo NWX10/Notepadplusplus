@@ -250,7 +250,8 @@ export function usePdfViewer({ scriptId, title }: UsePdfViewerProps) {
   const exportFlattened = useCallback(async () => {
     setBusy(true)
     try {
-      await persistAnnotations.flush?.()
+      const flushResult = persistAnnotations.flush()
+      if (flushResult instanceof Promise) await flushResult
       const result = await ipc.pdf.exportFlattened({ id: scriptId, defaultName: title })
       if (result) toast.success('Exported PDF', result.savedTo)
     } catch (err) {
@@ -262,8 +263,12 @@ export function usePdfViewer({ scriptId, title }: UsePdfViewerProps) {
 
   const saveNow = useCallback(async () => {
     try {
-      await persistAnnotations.flush?.()
-      await ipc.pdf.writeAnnotations({ id: scriptId, annotations })
+      const flushResult = persistAnnotations.flush()
+      if (flushResult instanceof Promise) {
+        await flushResult
+      } else if (flushResult !== true) {
+        await ipc.pdf.writeAnnotations({ id: scriptId, annotations })
+      }
       toast.success('Annotations saved')
     } catch (err) {
       toast.error('Save failed', (err as Error).message)
