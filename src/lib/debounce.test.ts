@@ -78,6 +78,28 @@ describe('debounce', () => {
     assert.strictEqual(count, 1)
   })
 
+  test('cancel() drops pending args while flush() runs them (autosave tab-close semantics)', () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    let canceledRuns = 0
+    let flushedRuns = 0
+    const canceled = debounce(() => {
+      canceledRuns++
+    }, 1000)
+    const flushed = debounce(() => {
+      flushedRuns++
+    }, 1000)
+
+    canceled()
+    flushed()
+
+    canceled.cancel()
+    flushed.flush()
+
+    mock.timers.tick(1000)
+    assert.strictEqual(canceledRuns, 0)
+    assert.strictEqual(flushedRuns, 1)
+  })
+
   test('flush() does nothing if no call is pending', () => {
     mock.timers.enable({ apis: ['setTimeout'] })
     let count = 0
