@@ -29,8 +29,8 @@ import { EditorContextMenu } from './EditorContextMenu'
 interface EditorComponentProps {
   scriptId: ScriptId
   initialContent: unknown
-  onChange(content: unknown): void
-  onEditorReady(editor: Editor): void
+  onChange(scriptId: ScriptId, content: unknown): void
+  onEditorReady(editor: Editor, scriptId: ScriptId): void
   defaultFontFamily?: string
   defaultFontSizePx?: number
   spellcheck?: boolean
@@ -134,7 +134,7 @@ export function EditorComponent({
         }
       },
       onUpdate({ editor: ed, transaction }) {
-        onChange(ed.getJSON())
+        onChange(scriptId, ed.getJSON())
         if (transaction.docChanged && !transaction.getMeta('autoDir')) {
           const sel = ed.state.selection
           const node = sel.$from.parent
@@ -158,7 +158,7 @@ export function EditorComponent({
         }
       },
       onCreate({ editor: ed }) {
-        onEditorReady(ed)
+        onEditorReady(ed, scriptId)
         const isEmpty = ed.state.doc.textContent.trim().length === 0
         if (isEmpty && defaultFontFamily) {
           ed.chain().focus().setFontFamily(defaultFontFamily).run()
@@ -182,8 +182,8 @@ export function EditorComponent({
   }, [editor, initialContent, scriptId])
 
   useEffect(() => {
-    if (editor) onEditorReady(editor)
-  }, [editor, onEditorReady])
+    if (editor) onEditorReady(editor, scriptId)
+  }, [editor, onEditorReady, scriptId])
 
   return (
     <div className="relative h-full w-full overflow-y-auto bg-aurora">

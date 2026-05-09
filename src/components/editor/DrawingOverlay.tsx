@@ -21,12 +21,13 @@ import { ipc } from '@/lib/ipc'
 import { log } from '@/lib/logger'
 import { toast } from '@/store/toasts'
 import { useSettingsStore } from '@/store/settings'
-import type { OverlayDoc, OverlayStroke } from '@shared/types'
+import type { OverlayDoc, OverlayStroke, ScriptId } from '@shared/types'
 
 interface DrawingOverlayProps {
+  scriptId: ScriptId
   active: boolean
   initial: OverlayDoc | null
-  onChange(overlay: OverlayDoc | null): void
+  onChange(scriptId: ScriptId, overlay: OverlayDoc | null): void
   onExit(): void
 }
 
@@ -56,7 +57,7 @@ function distance(a: [number, number], b: [number, number]): number {
   return Math.hypot(dx, dy)
 }
 
-export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOverlayProps) {
+export function DrawingOverlay({ scriptId, active, initial, onChange, onExit }: DrawingOverlayProps) {
   const settings = useSettingsStore((s) => s.settings)
   const updateSettings = useSettingsStore((s) => s.update)
 
@@ -127,16 +128,16 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
     (next: OverlayStroke[]) => {
       setStrokes(next)
       if (next.length === 0) {
-        onChange(null)
+        onChange(scriptId, null)
       } else {
-        onChange({
+        onChange(scriptId, {
           width: baseDim.w,
           height: baseDim.h,
           strokes: next
         })
       }
     },
-    [baseDim, onChange]
+    [baseDim, onChange, scriptId]
   )
 
   const pushHistory = useCallback(

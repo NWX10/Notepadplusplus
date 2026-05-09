@@ -15,7 +15,7 @@ import { useAutoSave } from '@/hooks/useAutoSave'
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts'
 import { usePdfFileDrop } from '@/hooks/usePdfFileDrop'
 
-import type { OverlayDoc } from '@shared/types'
+import type { OverlayDoc, ScriptId } from '@shared/types'
 
 export function useAppState() {
   const loadSettings = useSettingsStore((s) => s.load)
@@ -136,31 +136,25 @@ export function useAppState() {
     applyAccent(settings.themeAccent)
   }, [settings])
 
-  const onEditorReady = useCallback(
-    (ed: Editor) => {
-      if (!activeTab) return
-      editorsByTab.current.set(activeTab.id, ed)
-      setEditor(ed)
-    },
-    [activeTab?.id]
-  )
+  const onEditorReady = useCallback((ed: Editor, scriptId: ScriptId) => {
+    editorsByTab.current.set(scriptId, ed)
+    if (useTabsStore.getState().activeId === scriptId) setEditor(ed)
+  }, [])
 
   const onContentChange = useCallback(
-    (content: unknown) => {
-      if (!activeTab) return
-      updateContent(activeTab.id, content)
-      scheduleContent(activeTab.id, content)
+    (id: ScriptId, content: unknown) => {
+      updateContent(id, content)
+      scheduleContent(id, content)
     },
-    [activeTab?.id, scheduleContent, updateContent]
+    [scheduleContent, updateContent]
   )
 
   const onOverlayChange = useCallback(
-    (overlay: OverlayDoc | null) => {
-      if (!activeTab) return
-      updateOverlay(activeTab.id, overlay)
-      scheduleOverlay(activeTab.id, overlay)
+    (id: ScriptId, overlay: OverlayDoc | null) => {
+      updateOverlay(id, overlay)
+      scheduleOverlay(id, overlay)
     },
-    [activeTab?.id, scheduleOverlay, updateOverlay]
+    [scheduleOverlay, updateOverlay]
   )
 
   const fontFamily = useMemo(() => {

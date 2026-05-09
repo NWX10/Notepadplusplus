@@ -163,6 +163,7 @@ export default function App(): JSX.Element {
                     <Suspense fallback={null}>
                       <DrawingOverlay
                         key={activeTab.id}
+                        scriptId={activeTab.id}
                         active={penMode}
                         initial={activeTab.overlay}
                         onChange={onOverlayChange}
