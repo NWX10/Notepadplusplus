@@ -22,8 +22,8 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
   const markSaved = useTabsStore((s) => s.markSaved)
   const patchScriptMeta = useLibraryStore((s) => s.patchScriptMeta)
 
-  type ContentSaver = ((c: unknown) => void) & { cancel(): void; flush(): void }
-  type OverlaySaver = ((o: OverlayDoc | null) => void) & { cancel(): void; flush(): void }
+  type ContentSaver = ((c: unknown) => void) & { cancel(): void; flush(): unknown }
+  type OverlaySaver = ((o: OverlayDoc | null) => void) & { cancel(): void; flush(): unknown }
 
   const contentSavers = useRef<Map<ScriptId, ContentSaver>>(new Map())
   const overlaySavers = useRef<Map<ScriptId, OverlaySaver>>(new Map())
@@ -46,24 +46,24 @@ export function useAutoSave(autoSaveDebounceMs: number, liveTabIds: ScriptId[]):
 
   // Reset debouncers when interval changes.
   useEffect(() => {
-    contentSavers.current.forEach((d) => d.cancel())
+    contentSavers.current.forEach((d) => d.flush())
     contentSavers.current.clear()
-    overlaySavers.current.forEach((d) => d.cancel())
+    overlaySavers.current.forEach((d) => d.flush())
     overlaySavers.current.clear()
   }, [autoSaveDebounceMs])
 
-  // Drop savers for tabs that no longer exist.
+  // Drop savers for tabs that no longer exist — flush so pending writes are not lost.
   useEffect(() => {
     const live = new Set(liveTabIds)
     for (const id of Array.from(contentSavers.current.keys())) {
       if (!live.has(id)) {
-        contentSavers.current.get(id)?.cancel()
+        contentSavers.current.get(id)?.flush()
         contentSavers.current.delete(id)
       }
     }
     for (const id of Array.from(overlaySavers.current.keys())) {
       if (!live.has(id)) {
-        overlaySavers.current.get(id)?.cancel()
+        overlaySavers.current.get(id)?.flush()
         overlaySavers.current.delete(id)
       }
     }

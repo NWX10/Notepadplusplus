@@ -94,4 +94,21 @@ describe('debounce', () => {
     mock.timers.tick(100)
     assert.strictEqual(count, 0)
   })
+
+  test('flush() returns a promise when the wrapped function is async and callers can await it', async () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    let resolved = 0
+    const fn = debounce(async (n: number) => {
+      resolved = n
+    }, 100)
+
+    fn(7)
+    const out = fn.flush()
+    assert.ok(out && typeof (out as PromiseLike<void>).then === 'function')
+    await out
+    assert.strictEqual(resolved, 7)
+
+    mock.timers.tick(100)
+    assert.strictEqual(resolved, 7)
+  })
 })

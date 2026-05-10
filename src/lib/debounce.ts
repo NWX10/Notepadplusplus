@@ -1,7 +1,7 @@
 export function debounce<TArgs extends unknown[]>(
   fn: (...args: TArgs) => unknown,
   wait: number
-): ((...args: TArgs) => void) & { cancel(): void; flush(): void } {
+): ((...args: TArgs) => void) & { cancel(): void; flush(): unknown } {
   let timer: ReturnType<typeof setTimeout> | null = null
   let lastArgs: TArgs | null = null
 
@@ -12,19 +12,20 @@ export function debounce<TArgs extends unknown[]>(
       timer = null
       if (lastArgs) fn(...lastArgs)
     }, wait)
-  }) as ((...args: TArgs) => void) & { cancel(): void; flush(): void }
+  }) as ((...args: TArgs) => void) & { cancel(): void; flush(): unknown }
 
   debounced.cancel = (): void => {
     if (timer) clearTimeout(timer)
     timer = null
     lastArgs = null
   }
-  debounced.flush = (): void => {
+  debounced.flush = (): unknown => {
     if (timer && lastArgs) {
       clearTimeout(timer)
       timer = null
-      fn(...lastArgs)
+      const args = lastArgs
       lastArgs = null
+      return fn(...args)
     }
   }
   return debounced
