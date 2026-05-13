@@ -94,4 +94,21 @@ describe('debounce', () => {
     mock.timers.tick(100)
     assert.strictEqual(count, 0)
   })
+
+  test('cancel() drops pending work; flush() commits it (autosave tab-close pattern)', () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    const writes: string[] = []
+    const saver = debounce((payload: string) => {
+      writes.push(payload)
+    }, 1000)
+
+    saver('unsaved')
+    saver.cancel()
+    mock.timers.tick(1000)
+    assert.deepStrictEqual(writes, [])
+
+    saver('v2')
+    saver.flush()
+    assert.deepStrictEqual(writes, ['v2'])
+  })
 })
