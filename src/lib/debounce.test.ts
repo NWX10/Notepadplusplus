@@ -56,6 +56,33 @@ describe('debounce', () => {
     assert.strictEqual(count, 0)
   })
 
+  test('cancel() alone drops pending work (call flush() first when persisting)', () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    let last: number | null = null
+    const fn = debounce((n: number) => {
+      last = n
+    }, 100)
+
+    fn(7)
+    fn.cancel()
+    mock.timers.tick(100)
+    assert.strictEqual(last, null)
+  })
+
+  test('flush() then cancel() runs once and does not fire again on tick', () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    let runs = 0
+    const fn = debounce(() => {
+      runs++
+    }, 100)
+
+    fn()
+    fn.flush()
+    fn.cancel()
+    mock.timers.tick(100)
+    assert.strictEqual(runs, 1)
+  })
+
   test('flush() executes the function immediately if a call is pending', () => {
     mock.timers.enable({ apis: ['setTimeout'] })
     let count = 0
