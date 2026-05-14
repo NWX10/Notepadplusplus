@@ -81,7 +81,7 @@ export function FolderNodeItem({
           <DM.Trigger asChild>
             <button
               onClick={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover/folder:opacity-100 p-0.5 rounded hover:bg-surface-3 ml-1"
+              className="opacity-0 group-hover/folder:opacity-100 focus-visible:opacity-100 p-0.5 rounded hover:bg-surface-3 ml-1 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
               aria-label="Folder options"
             >
               <MoreHorizontal size={13} />

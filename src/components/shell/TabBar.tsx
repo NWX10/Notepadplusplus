@@ -63,7 +63,7 @@ export function TabBar() {
                   e.stopPropagation()
                   close(t.id)
                 }}
-                className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-surface-3 hover:text-text"
+                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-0.5 rounded hover:bg-surface-3 hover:text-text focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                 aria-label={`Close ${t.meta.title}`}
               >
                 <X size={11} />
