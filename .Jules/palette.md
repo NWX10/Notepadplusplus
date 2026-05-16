@@ -1,0 +1,3 @@
+## $(date +%Y-%m-%d) - Toggle Switch Accessibility & Click Targets
+**Learning:** Custom toggle switches (using divs/spans instead of native checkboxes) are completely inaccessible to screen readers without `role="switch"` and `aria-checked`. Furthermore, users expect the text describing a toggle to act as a hit area (like a `<label>` does for native inputs).
+**Action:** When building custom interactive controls, always add semantic ARIA roles/states, ensure keyboard focus states are visible (`focus-visible:ring`), and expand the interaction surface area by making associated descriptive text clickable.

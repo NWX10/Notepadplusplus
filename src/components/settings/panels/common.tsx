@@ -63,10 +63,14 @@ export function Toggle({
   return (
     <div className="flex items-start gap-3">
       <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={description || 'Toggle'}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative h-5 w-9 rounded-full transition-colors flex-shrink-0 mt-0.5',
-          checked ? 'bg-accent' : 'bg-surface-3'
+          'relative h-5 w-9 rounded-full transition-colors flex-shrink-0 mt-0.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/50',
+          checked ? 'bg-accent hover:bg-accent/90' : 'bg-surface-3 hover:bg-surface-3/80'
         )}
       >
         <motion.span
@@ -77,7 +81,12 @@ export function Toggle({
         />
       </button>
       {description && (
-        <span className="text-[12px] text-text-mute leading-snug">{description}</span>
+        <span
+          className="text-[12px] text-text-mute leading-snug cursor-pointer select-none"
+          onClick={() => onChange(!checked)}
+        >
+          {description}
+        </span>
       )}
     </div>
   )
