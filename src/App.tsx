@@ -80,6 +80,9 @@ export default function App(): JSX.Element {
     onEditorReady,
     onContentChange,
     onOverlayChange,
+
+    closeTabWithPersist,
+    closeAllTabsWithPersist,
   } = useAppState()
 
   // Lazy-load heavy panels on first open and keep them mounted afterwards
@@ -109,12 +112,12 @@ export default function App(): JSX.Element {
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               className="flex-shrink-0"
             >
-              <Sidebar activeEditor={editor} />
+              <Sidebar activeEditor={editor} closeTabPersist={closeTabWithPersist} />
             </motion.div>
           )}
         </AnimatePresence>
         <main className="flex-1 flex flex-col min-w-0 relative bg-bg">
-          {!focusMode && <TabBar />}
+          {!focusMode && <TabBar onCloseTab={closeTabWithPersist} />}
           {activeTab && activeTab.meta.kind !== 'pdf' && !focusMode && <Toolbar editor={editor} />}
           <div className="flex-1 relative min-h-0">
             {activeTab ? (
@@ -233,6 +236,8 @@ export default function App(): JSX.Element {
             open={commandOpen}
             onClose={() => setCommandOpen(false)}
             editor={editor}
+            closeTabPersist={closeTabWithPersist}
+            closeAllTabsPersist={closeAllTabsWithPersist}
           />
         </Suspense>
       )}

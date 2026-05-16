@@ -31,9 +31,10 @@ const EMPTY_PINNED: string[] = []
 
 interface SidebarProps {
   activeEditor: Editor | null
+  closeTabPersist(id: string): Promise<void>
 }
 
-export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
+export function Sidebar({ activeEditor, closeTabPersist }: SidebarProps): JSX.Element {
   const scripts = useLibraryStore((s) => s.scripts)
   const folders = useLibraryStore((s) => s.folders)
   const load = useLibraryStore((s) => s.load)
@@ -44,7 +45,6 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
   const renameFolder = useLibraryStore((s) => s.renameFolder)
   const deleteFolder = useLibraryStore((s) => s.deleteFolder)
   const open = useTabsStore((s) => s.open)
-  const closeTab = useTabsStore((s) => s.close)
   const setTabMeta = useTabsStore((s) => s.setMeta)
   const activeId = useTabsStore((s) => s.activeId)
   const tabs = useTabsStore((s) => s.tabs)
@@ -162,7 +162,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
       confirmLabel: 'Delete forever'
     })
     if (!ok) return
-    closeTab(s.id)
+    await closeTabPersist(s.id)
     await deleteScript(s.id)
     toast.info('Script deleted')
   }

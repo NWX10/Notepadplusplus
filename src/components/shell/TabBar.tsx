@@ -3,11 +3,14 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { X, FileType2, FileText } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-export function TabBar() {
+interface TabBarProps {
+  onCloseTab(id: string): void | Promise<void>
+}
+
+export function TabBar({ onCloseTab }: TabBarProps): JSX.Element | null {
   const tabs = useTabsStore((s) => s.tabs)
   const activeId = useTabsStore((s) => s.activeId)
   const setActive = useTabsStore((s) => s.setActive)
-  const close = useTabsStore((s) => s.close)
 
   if (tabs.length === 0) return null
 
@@ -61,7 +64,7 @@ export function TabBar() {
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  close(t.id)
+                  void onCloseTab(t.id)
                 }}
                 className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-surface-3 hover:text-text"
                 aria-label={`Close ${t.meta.title}`}

@@ -43,9 +43,17 @@ interface AppCommandPaletteProps {
   open: boolean
   onClose(): void
   editor: Editor | null
+  closeTabPersist(id: string): Promise<void>
+  closeAllTabsPersist(): Promise<void>
 }
 
-export function AppCommandPalette({ open, onClose, editor }: AppCommandPaletteProps) {
+export function AppCommandPalette({
+  open,
+  onClose,
+  editor,
+  closeTabPersist,
+  closeAllTabsPersist
+}: AppCommandPaletteProps) {
   const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen)
   const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen)
   const toggleGrammar = useEditorPanels((s) => s.toggleGrammar)
@@ -63,8 +71,6 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
   const tabs = useTabsStore((s) => s.tabs)
   const activeId = useTabsStore((s) => s.activeId)
   const openTab = useTabsStore((s) => s.open)
-  const closeTab = useTabsStore((s) => s.close)
-  const closeAllTabs = useTabsStore((s) => s.closeAll)
   const togglePinned = useSettingsStore((s) => s.togglePinned)
   const updateSettings = useSettingsStore((s) => s.update)
   const settings = useSettingsStore((s) => s.settings)
@@ -316,7 +322,7 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
         shortcut: 'Ctrl+W',
         icon: <Trash2 size={13} />,
         group: 'Current script',
-        perform: () => closeTab(activeTab.id)
+        perform: () => void closeTabPersist(activeTab.id)
       })
       list.push({
         id: 'delete-script',
@@ -331,7 +337,7 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
             confirmLabel: 'Delete forever'
           })
           if (!ok) return
-          closeTab(activeTab.id)
+          await closeTabPersist(activeTab.id)
           await deleteScript(activeTab.id)
           toast.info('Script deleted')
         }
@@ -344,7 +350,7 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
         label: 'Close all tabs',
         icon: <Trash2 size={13} />,
         group: 'View',
-        perform: () => closeAllTabs()
+        perform: () => void closeAllTabsPersist()
       })
     }
 
@@ -459,8 +465,8 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
     createScript,
     createFolder,
     openTab,
-    closeTab,
-    closeAllTabs,
+    closeTabPersist,
+    closeAllTabsPersist,
     deleteScript,
     setFocusMode,
     focusMode,

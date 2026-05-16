@@ -11,7 +11,7 @@ interface ShortcutDeps {
   editor: Editor | null
   activeTab: TabState | null
   cycleTab(delta: number): void
-  closeTab(id: string): void
+  closeTab(id: string): void | Promise<void>
   saveContent(id: string, content: unknown): Promise<void>
   newScript(): void
   newFolder(): void

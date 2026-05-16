@@ -15,7 +15,8 @@ import { useAutoSave } from '@/hooks/useAutoSave'
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts'
 import { usePdfFileDrop } from '@/hooks/usePdfFileDrop'
 
-import type { OverlayDoc } from '@shared/types'
+import type { OverlayDoc, ScriptId } from '@shared/types'
+import { log } from '@/lib/logger'
 
 export function useAppState() {
   const loadSettings = useSettingsStore((s) => s.load)
@@ -23,6 +24,7 @@ export function useAppState() {
   const loadLibrary = useLibraryStore((s) => s.load)
   const createScript = useLibraryStore((s) => s.createScript)
   const createFolder = useLibraryStore((s) => s.createFolder)
+  const patchScriptMeta = useLibraryStore((s) => s.patchScriptMeta)
 
   const tabs = useTabsStore((s) => s.tabs)
   const activeId = useTabsStore((s) => s.activeId)
@@ -30,6 +32,9 @@ export function useAppState() {
   const updateOverlay = useTabsStore((s) => s.updateOverlay)
   const openTab = useTabsStore((s) => s.open)
   const closeTab = useTabsStore((s) => s.close)
+  const closeAllTabs = useTabsStore((s) => s.closeAll)
+  const setSaving = useTabsStore((s) => s.setSaving)
+  const markSaved = useTabsStore((s) => s.markSaved)
   const setActiveTab = useTabsStore((s) => s.setActive)
 
   const grammarOpen = useEditorPanels((s) => s.grammarOpen)
@@ -80,6 +85,56 @@ export function useAppState() {
   const autoSaveDebounceMs = settings?.autoSaveDebounceMs ?? 600
   const { saveContent, scheduleContent, scheduleOverlay } = useAutoSave(autoSaveDebounceMs, tabIds)
 
+  /**
+   * Flush script + overlay to disk before removing a tab. Closing a tab cancels debounced
+   * auto-saves for that id, so we must persist explicitly or recent edits are lost.
+   */
+  const persistDirtyScriptTab = useCallback(
+    async (id: ScriptId) => {
+      const tab = useTabsStore.getState().tabs.find((t) => t.id === id)
+      if (!tab || tab.meta.kind === 'pdf' || !tab.dirty) return
+      const activeId = useTabsStore.getState().activeId
+      const content = id === activeId && editor ? editor.getJSON() : tab.content
+      try {
+        setSaving(id, true)
+        const meta = await ipc.files.writeScript({ id, content })
+        await ipc.files.writeOverlay({ id, overlay: tab.overlay })
+        markSaved(id, meta)
+        patchScriptMeta(meta)
+      } catch (err) {
+        setSaving(id, false)
+        log.error('persistTab', 'save before close failed', err)
+        toast.error('Could not save changes', 'Close was canceled so your work is not lost.')
+        throw err
+      }
+    },
+    [editor, markSaved, patchScriptMeta, setSaving]
+  )
+
+  const closeTabWithPersist = useCallback(
+    async (id: ScriptId) => {
+      try {
+        await persistDirtyScriptTab(id)
+        closeTab(id)
+      } catch {
+        /* toast already shown */
+      }
+    },
+    [closeTab, persistDirtyScriptTab]
+  )
+
+  const closeAllTabsWithPersist = useCallback(async () => {
+    const ids = useTabsStore.getState().tabs.map((t) => t.id)
+    try {
+      for (const id of ids) {
+        await persistDirtyScriptTab(id)
+      }
+      closeAllTabs()
+    } catch {
+      /* toast already shown */
+    }
+  }, [closeAllTabs, persistDirtyScriptTab])
+
   // Pen mode toggle from anywhere (e.g. status bar)
   useEffect(() => {
     const onPenToggle = (): void => togglePenMode()
@@ -124,7 +179,7 @@ export function useAppState() {
     editor,
     activeTab,
     cycleTab,
-    closeTab,
+    closeTab: closeTabWithPersist,
     saveContent,
     newScript: () => void newScriptHandler(),
     newFolder: () => void newFolderHandler(),
@@ -202,5 +257,8 @@ export function useAppState() {
     onEditorReady,
     onContentChange,
     onOverlayChange,
+
+    closeTabWithPersist,
+    closeAllTabsWithPersist,
   }
 }
