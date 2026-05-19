@@ -1,16 +1,16 @@
-import * as Popover from '@radix-ui/react-popover'
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/cn'
-import { type ReactNode } from 'react'
+import * as Popover from "@radix-ui/react-popover";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/cn";
+import { type ReactNode } from "react";
 
 interface ColorSwatchProps {
-  value?: string
-  swatches: string[]
-  onChange(color: string): void
-  onClear?(): void
-  trigger: ReactNode
-  align?: 'start' | 'center' | 'end'
-  showCustom?: boolean
+  value?: string;
+  swatches: string[];
+  onChange(color: string): void;
+  onClear?(): void;
+  trigger: ReactNode;
+  align?: "start" | "center" | "end";
+  showCustom?: boolean;
 }
 
 export function ColorSwatch({
@@ -19,8 +19,8 @@ export function ColorSwatch({
   onChange,
   onClear,
   trigger,
-  align = 'center',
-  showCustom = true
+  align = "center",
+  showCustom = true,
 }: ColorSwatchProps) {
   return (
     <Popover.Root>
@@ -41,8 +41,9 @@ export function ColorSwatch({
                 whileTap={{ scale: 0.92 }}
                 onClick={() => onChange(c)}
                 className={cn(
-                  'h-6 w-6 rounded-md border border-border',
-                  value === c && 'ring-2 ring-accent ring-offset-1 ring-offset-surface'
+                  "h-6 w-6 rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+                  value === c &&
+                    "ring-2 ring-accent ring-offset-1 ring-offset-surface",
                 )}
                 style={{ background: c }}
               />
@@ -54,12 +55,12 @@ export function ColorSwatch({
                 type="color"
                 value={normalizeHex(value)}
                 onChange={(e) => onChange(e.target.value)}
-                className="h-7 w-7 cursor-pointer rounded border border-border bg-transparent"
+                className="h-7 w-7 cursor-pointer rounded border border-border bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               />
               <span className="text-[11px] text-text-dim">Custom</span>
               {onClear && (
                 <button
-                  className="ml-auto text-[11px] text-text-dim hover:text-text"
+                  className="ml-auto text-[11px] text-text-dim hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
                   onClick={onClear}
                 >
                   Clear
@@ -70,19 +71,19 @@ export function ColorSwatch({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-  )
+  );
 }
 
 function normalizeHex(value: string | undefined): string {
-  if (!value) return '#a78bfa'
-  const trimmed = value.trim()
-  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed
-  if (/^#[0-9a-f]{8}$/i.test(trimmed)) return trimmed.slice(0, 7)
+  if (!value) return "#a78bfa";
+  const trimmed = value.trim();
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed;
+  if (/^#[0-9a-f]{8}$/i.test(trimmed)) return trimmed.slice(0, 7);
   if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
-    const r = trimmed[1]
-    const g = trimmed[2]
-    const b = trimmed[3]
-    return `#${r}${r}${g}${g}${b}${b}`
+    const r = trimmed[1];
+    const g = trimmed[2];
+    const b = trimmed[3];
+    return `#${r}${r}${g}${g}${b}${b}`;
   }
-  return '#a78bfa'
+  return "#a78bfa";
 }
