@@ -1,124 +1,136 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Editor } from '@tiptap/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Editor } from "@tiptap/react";
 
-import { useSettingsStore } from '@/store/settings'
-import { useTabsStore } from '@/store/tabs'
-import { useEditorPanels } from '@/store/editor'
-import { useLibraryStore } from '@/store/library'
-import { ipc } from '@/lib/ipc'
-import { toast } from '@/store/toasts'
-import { fileToDoc } from '@/lib/import'
-import { findFontFamilyByValue } from '@/lib/fonts'
-import { applyAccent } from '@/lib/theme'
+import { useSettingsStore } from "@/store/settings";
+import { useTabsStore } from "@/store/tabs";
+import { useEditorPanels } from "@/store/editor";
+import { useLibraryStore } from "@/store/library";
+import { ipc } from "@/lib/ipc";
+import { toast } from "@/store/toasts";
+import { fileToDoc } from "@/lib/import";
+import { findFontFamilyByValue } from "@/lib/fonts";
+import { applyAccent } from "@/lib/theme";
 
-import { useAutoSave } from '@/hooks/useAutoSave'
-import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts'
-import { usePdfFileDrop } from '@/hooks/usePdfFileDrop'
+import { useShallow } from "zustand/react/shallow";
 
-import type { OverlayDoc } from '@shared/types'
+import { useAutoSave } from "@/hooks/useAutoSave";
+import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
+import { usePdfFileDrop } from "@/hooks/usePdfFileDrop";
+
+import type { OverlayDoc } from "@shared/types";
 
 export function useAppState() {
-  const loadSettings = useSettingsStore((s) => s.load)
-  const settings = useSettingsStore((s) => s.settings)
-  const loadLibrary = useLibraryStore((s) => s.load)
-  const createScript = useLibraryStore((s) => s.createScript)
-  const createFolder = useLibraryStore((s) => s.createFolder)
+  const loadSettings = useSettingsStore((s) => s.load);
+  const settings = useSettingsStore((s) => s.settings);
+  const loadLibrary = useLibraryStore((s) => s.load);
+  const createScript = useLibraryStore((s) => s.createScript);
+  const createFolder = useLibraryStore((s) => s.createFolder);
 
-  const tabs = useTabsStore((s) => s.tabs)
-  const activeId = useTabsStore((s) => s.activeId)
-  const updateContent = useTabsStore((s) => s.updateContent)
-  const updateOverlay = useTabsStore((s) => s.updateOverlay)
-  const openTab = useTabsStore((s) => s.open)
-  const closeTab = useTabsStore((s) => s.close)
-  const setActiveTab = useTabsStore((s) => s.setActive)
+  const tabIds = useTabsStore(useShallow((s) => s.tabs.map((t) => t.id)));
+  const activeTab = useTabsStore(
+    (s) => s.tabs.find((t) => t.id === s.activeId) ?? null,
+  );
+  const activeId = useTabsStore((s) => s.activeId);
+  const updateContent = useTabsStore((s) => s.updateContent);
+  const updateOverlay = useTabsStore((s) => s.updateOverlay);
+  const openTab = useTabsStore((s) => s.open);
+  const closeTab = useTabsStore((s) => s.close);
+  const setActiveTab = useTabsStore((s) => s.setActive);
 
-  const grammarOpen = useEditorPanels((s) => s.grammarOpen)
-  const translateOpen = useEditorPanels((s) => s.translateOpen)
-  const settingsOpen = useEditorPanels((s) => s.settingsOpen)
-  const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen)
-  const penMode = useEditorPanels((s) => s.penMode)
-  const focusMode = useEditorPanels((s) => s.focusMode)
-  const setPenMode = useEditorPanels((s) => s.setPenMode)
-  const commandOpen = useEditorPanels((s) => s.commandOpen)
-  const setCommandOpen = useEditorPanels((s) => s.setCommandOpen)
-  const switcherOpen = useEditorPanels((s) => s.switcherOpen)
-  const setSwitcherOpen = useEditorPanels((s) => s.setSwitcherOpen)
-  const shortcutsOpen = useEditorPanels((s) => s.shortcutsOpen)
-  const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen)
-  const findMode = useEditorPanels((s) => s.findMode)
-  const setFindMode = useEditorPanels((s) => s.setFindMode)
-  const imageSearchOpen = useEditorPanels((s) => s.imageSearchOpen)
-  const imageSearchSeed = useEditorPanels((s) => s.imageSearchSeed)
-  const setImageSearchOpen = useEditorPanels((s) => s.setImageSearchOpen)
-  const togglePenMode = useEditorPanels((s) => s.togglePenMode)
-  const setGrammarOpen = useEditorPanels((s) => s.setGrammarOpen)
-  const setTranslateOpen = useEditorPanels((s) => s.setTranslateOpen)
+  const grammarOpen = useEditorPanels((s) => s.grammarOpen);
+  const translateOpen = useEditorPanels((s) => s.translateOpen);
+  const settingsOpen = useEditorPanels((s) => s.settingsOpen);
+  const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen);
+  const penMode = useEditorPanels((s) => s.penMode);
+  const focusMode = useEditorPanels((s) => s.focusMode);
+  const setPenMode = useEditorPanels((s) => s.setPenMode);
+  const commandOpen = useEditorPanels((s) => s.commandOpen);
+  const setCommandOpen = useEditorPanels((s) => s.setCommandOpen);
+  const switcherOpen = useEditorPanels((s) => s.switcherOpen);
+  const setSwitcherOpen = useEditorPanels((s) => s.setSwitcherOpen);
+  const shortcutsOpen = useEditorPanels((s) => s.shortcutsOpen);
+  const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen);
+  const findMode = useEditorPanels((s) => s.findMode);
+  const setFindMode = useEditorPanels((s) => s.setFindMode);
+  const imageSearchOpen = useEditorPanels((s) => s.imageSearchOpen);
+  const imageSearchSeed = useEditorPanels((s) => s.imageSearchSeed);
+  const setImageSearchOpen = useEditorPanels((s) => s.setImageSearchOpen);
+  const togglePenMode = useEditorPanels((s) => s.togglePenMode);
+  const setGrammarOpen = useEditorPanels((s) => s.setGrammarOpen);
+  const setTranslateOpen = useEditorPanels((s) => s.setTranslateOpen);
 
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const editorsByTab = useRef<Map<string, Editor>>(new Map())
-
-  useEffect(() => {
-    void loadSettings()
-    void loadLibrary()
-  }, [loadSettings, loadLibrary])
-
-  const activeTab = useMemo(() => tabs.find((t) => t.id === activeId) ?? null, [tabs, activeId])
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const editorsByTab = useRef<Map<string, Editor>>(new Map());
 
   useEffect(() => {
-    setEditor(null)
-  }, [activeTab?.id])
+    void loadSettings();
+    void loadLibrary();
+  }, [loadSettings, loadLibrary]);
+
+  useEffect(() => {
+    setEditor(null);
+  }, [activeTab?.id]);
 
   // Drop stale per-tab editor refs when tabs are closed.
   useEffect(() => {
-    const liveIds = new Set(tabs.map((t) => t.id))
+    const liveIds = new Set(tabIds);
     for (const id of Array.from(editorsByTab.current.keys())) {
-      if (!liveIds.has(id)) editorsByTab.current.delete(id)
+      if (!liveIds.has(id)) editorsByTab.current.delete(id);
     }
-  }, [tabs])
+  }, [tabIds]);
 
-  const tabIds = useMemo(() => tabs.map((t) => t.id), [tabs])
-  const autoSaveDebounceMs = settings?.autoSaveDebounceMs ?? 600
-  const { saveContent, scheduleContent, scheduleOverlay } = useAutoSave(autoSaveDebounceMs, tabIds)
+  const autoSaveDebounceMs = settings?.autoSaveDebounceMs ?? 600;
+  const { saveContent, scheduleContent, scheduleOverlay } = useAutoSave(
+    autoSaveDebounceMs,
+    tabIds,
+  );
 
   // Pen mode toggle from anywhere (e.g. status bar)
   useEffect(() => {
-    const onPenToggle = (): void => togglePenMode()
-    window.addEventListener('app:togglePen', onPenToggle)
-    return () => window.removeEventListener('app:togglePen', onPenToggle)
-  }, [togglePenMode])
+    const onPenToggle = (): void => togglePenMode();
+    window.addEventListener("app:togglePen", onPenToggle);
+    return () => window.removeEventListener("app:togglePen", onPenToggle);
+  }, [togglePenMode]);
 
   const cycleTab = useCallback(
     (delta: number) => {
-      if (tabs.length === 0) return
-      const idx = tabs.findIndex((t) => t.id === activeId)
-      const next = (idx + delta + tabs.length) % tabs.length
-      setActiveTab(tabs[next].id)
+      const tabs = useTabsStore.getState().tabs;
+      if (tabs.length === 0) return;
+      const idx = tabs.findIndex((t) => t.id === activeId);
+      const next = (idx + delta + tabs.length) % tabs.length;
+      setActiveTab(tabs[next].id);
     },
-    [tabs, activeId, setActiveTab]
-  )
+    [activeId, setActiveTab],
+  );
 
   const newScriptHandler = useCallback(async () => {
-    const meta = await createScript({})
-    await openTab(meta.id)
-  }, [createScript, openTab])
+    const meta = await createScript({});
+    await openTab(meta.id);
+  }, [createScript, openTab]);
 
   const newFolderHandler = useCallback(async () => {
-    const meta = await createFolder({ name: 'New Folder' })
-    window.dispatchEvent(new CustomEvent('app:focusFolder', { detail: { id: meta.id } }))
-    toast.success('Folder created', 'Double-click to rename it')
-  }, [createFolder])
+    const meta = await createFolder({ name: "New Folder" });
+    window.dispatchEvent(
+      new CustomEvent("app:focusFolder", { detail: { id: meta.id } }),
+    );
+    toast.success("Folder created", "Double-click to rename it");
+  }, [createFolder]);
 
   const importHandler = useCallback(async () => {
-    const r = await ipc.files.importScript()
-    if (!r) return
-    const doc = fileToDoc(r.content, r.format)
-    const meta = await createScript({ title: r.title })
-    await ipc.files.writeScript({ id: meta.id, content: doc, meta: { title: r.title } })
-    await openTab(meta.id)
-    toast.success('Imported', r.title)
-  }, [createScript, openTab])
+    const r = await ipc.files.importScript();
+    if (!r) return;
+    const doc = fileToDoc(r.content, r.format);
+    const meta = await createScript({ title: r.title });
+    await ipc.files.writeScript({
+      id: meta.id,
+      content: doc,
+      meta: { title: r.title },
+    });
+    await openTab(meta.id);
+    toast.success("Imported", r.title);
+  }, [createScript, openTab]);
 
-  const dragActive = usePdfFileDrop()
+  const dragActive = usePdfFileDrop();
 
   useGlobalShortcuts({
     editor,
@@ -128,47 +140,47 @@ export function useAppState() {
     saveContent,
     newScript: () => void newScriptHandler(),
     newFolder: () => void newFolderHandler(),
-    importScript: () => void importHandler()
-  })
+    importScript: () => void importHandler(),
+  });
 
   useEffect(() => {
-    if (!settings) return
-    applyAccent(settings.themeAccent)
-  }, [settings])
+    if (!settings) return;
+    applyAccent(settings.themeAccent);
+  }, [settings]);
 
   const onEditorReady = useCallback(
     (ed: Editor) => {
-      if (!activeTab) return
-      editorsByTab.current.set(activeTab.id, ed)
-      setEditor(ed)
+      if (!activeTab) return;
+      editorsByTab.current.set(activeTab.id, ed);
+      setEditor(ed);
     },
-    [activeTab?.id]
-  )
+    [activeTab?.id],
+  );
 
   const onContentChange = useCallback(
     (content: unknown) => {
-      if (!activeTab) return
-      updateContent(activeTab.id, content)
-      scheduleContent(activeTab.id, content)
+      if (!activeTab) return;
+      updateContent(activeTab.id, content);
+      scheduleContent(activeTab.id, content);
     },
-    [activeTab?.id, scheduleContent, updateContent]
-  )
+    [activeTab?.id, scheduleContent, updateContent],
+  );
 
   const onOverlayChange = useCallback(
     (overlay: OverlayDoc | null) => {
-      if (!activeTab) return
-      updateOverlay(activeTab.id, overlay)
-      scheduleOverlay(activeTab.id, overlay)
+      if (!activeTab) return;
+      updateOverlay(activeTab.id, overlay);
+      scheduleOverlay(activeTab.id, overlay);
     },
-    [activeTab?.id, scheduleOverlay, updateOverlay]
-  )
+    [activeTab?.id, scheduleOverlay, updateOverlay],
+  );
 
   const fontFamily = useMemo(() => {
-    if (!settings) return undefined
-    return findFontFamilyByValue(settings.defaultFont)
-  }, [settings])
+    if (!settings) return undefined;
+    return findFontFamilyByValue(settings.defaultFont);
+  }, [settings]);
 
-  const sidebarVisible = !focusMode && (settings?.showSidebar ?? true)
+  const sidebarVisible = !focusMode && (settings?.showSidebar ?? true);
 
   return {
     editor,
@@ -202,5 +214,5 @@ export function useAppState() {
     onEditorReady,
     onContentChange,
     onOverlayChange,
-  }
+  };
 }

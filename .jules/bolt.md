@@ -1,0 +1,3 @@
+## 2024-11-20 - Prevent re-renders using Zustand useShallow with primitive mapping
+**Learning:** When fetching an array from Zustand, extracting just an array of `tab.id` without `useShallow` still results in different array references being generated on every update in the store. By utilizing `useShallow` from `zustand/react/shallow` along with a selector mapping to a simple array of scalar values, unnecessary component re-renders can be drastically reduced.
+**Action:** In `useAppState.ts` and `Sidebar.tsx`, wrap the tabs mapper in `useShallow` to map to tab IDs or use primitive mapping properly instead of using raw `s.tabs`.
