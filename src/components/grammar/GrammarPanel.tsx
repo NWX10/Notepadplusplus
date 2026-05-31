@@ -123,7 +123,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
                 </span>
               )}
             </div>
-            <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-text-dim">
+            <button onClick={onClose} aria-label="Close grammar panel" className="p-1 rounded hover:bg-surface-3 text-text-dim">
               <X size={14} />
             </button>
           </div>

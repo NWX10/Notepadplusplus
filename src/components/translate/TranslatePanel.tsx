@@ -161,7 +161,7 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
               <Languages size={14} className="text-accent" />
               <h3 className="text-sm font-semibold">Translate</h3>
             </div>
-            <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-text-dim">
+            <button onClick={onClose} aria-label="Close translate panel" className="p-1 rounded hover:bg-surface-3 text-text-dim">
               <X size={14} />
             </button>
           </div>
@@ -169,6 +169,7 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
             <Select value={from} onValueChange={setFrom} options={opts} width={140} />
             <button
               onClick={swap}
+              aria-label="Swap languages"
               className="h-7 w-7 rounded text-text-dim hover:text-accent hover:bg-surface-3 flex items-center justify-center"
               title="Swap languages"
             >
