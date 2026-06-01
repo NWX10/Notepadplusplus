@@ -1,0 +1,3 @@
+## 2024-06-01 - Zustand Keystroke Re-renders
+**Learning:** Components subscribing to the entire array in a Zustand store (e.g., `useTabsStore((s) => s.tabs)`) will re-render whenever *any* item in that array changes. In an editor app, keystrokes update the active tab's `content` property, triggering updates across all components observing `tabs`, causing significant input latency and UI jank.
+**Action:** Always use `useShallow` when mapping store arrays to primitives (e.g., `useShallow(s => s.tabs.map(t => t.id))`) or extract specific objects directly (e.g., `s.tabs.find`). When a function only needs the current state without reactivity, use `useStore.getState()` instead of including the state variable in the React hook dependency array.
