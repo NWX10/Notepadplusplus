@@ -1,0 +1,3 @@
+## 2026-06-03 - Custom Toggle Switches
+**Learning:** Custom interactive controls like toggle switches need explicit ARIA semantics (`role="switch"`, `aria-checked`) and visible keyboard focus states (`focus-visible:ring-2`) to be fully accessible. Wrapping the entire component in a `button` expands the hit area and naturally improves the interaction footprint.
+**Action:** When building or modifying custom interactive elements, always ensure they are navigable via keyboard, have a clear visual focus state using standard Tailwind utilities, and are large enough to be easily clickable by expanding the active hit area.
