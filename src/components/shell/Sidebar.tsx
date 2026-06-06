@@ -14,6 +14,7 @@ import {
 import type { Editor } from '@tiptap/react'
 import { useLibraryStore } from '@/store/library'
 import { useTabsStore } from '@/store/tabs'
+import { useShallow } from 'zustand/react/shallow'
 import { useEditorPanels } from '@/store/editor'
 import { useSettingsStore } from '@/store/settings'
 import { ipc } from '@/lib/ipc'
@@ -47,7 +48,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
   const closeTab = useTabsStore((s) => s.close)
   const setTabMeta = useTabsStore((s) => s.setMeta)
   const activeId = useTabsStore((s) => s.activeId)
-  const tabs = useTabsStore((s) => s.tabs)
+  const tabIds = useTabsStore(useShallow((s) => s.tabs.map((t) => t.id)))
   const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen)
   const setCommandOpen = useEditorPanels((s) => s.setCommandOpen)
   const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen)
@@ -145,12 +146,12 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         await renameFolder(id, value)
       } else {
         const meta = await renameScript(id, value)
-        if (tabs.some((t) => t.id === id)) {
+        if (useTabsStore.getState().tabs.some((t) => t.id === id)) {
           setTabMeta(id, meta)
         }
       }
     },
-    [renameValue, renameFolder, renameScript, setTabMeta, tabs]
+    [renameValue, renameFolder, renameScript, setTabMeta]
   )
 
   async function askDeleteScript(s: { id: string; title: string }): Promise<void> {
@@ -209,7 +210,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
 
   function renderScriptItem(s: SidebarScriptItem, depth: number, pinnedSection = false): JSX.Element {
     const isRenaming = renaming === s.id
-    const isOpen = tabs.some((t) => t.id === s.id)
+    const isOpen = tabIds.includes(s.id)
     const isActive = s.id === activeId
     const isPinned = pinnedIds.includes(s.id)
     return (
