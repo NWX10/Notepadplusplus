@@ -123,7 +123,11 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
                 </span>
               )}
             </div>
-            <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-text-dim">
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-surface-3 text-text-dim focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
+              aria-label="Close"
+            >
               <X size={14} />
             </button>
           </div>
@@ -138,7 +142,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
             <button
               onClick={runCheck}
               disabled={loading}
-              className="ml-auto h-7 px-2.5 rounded-md bg-surface-3 text-xs flex items-center gap-1.5 hover:bg-surface text-text-dim hover:text-text disabled:opacity-40"
+              className="ml-auto h-7 px-2.5 rounded-md bg-surface-3 text-xs flex items-center gap-1.5 hover:bg-surface text-text-dim hover:text-text disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             >
               {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCcw size={12} />}
               Recheck
