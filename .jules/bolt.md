@@ -1,0 +1,3 @@
+## 2024-05-19 - Zustand useShallow Arrays Mapping To Object References Causes Excessive Re-Renders
+**Learning:** When using Zustand's `useShallow` with arrays, mapping elements to new object references (e.g., `s.tabs.map(t => ({ id: t.id, dirty: t.dirty }))`) defeats the shallow equality check and causes performance regressions, as strict equality fails for newly created objects on every state change.
+**Action:** Map strictly to primitives (e.g., `s.tabs.map(t => t.id)`) to maintain valid shallow equality. For rendering lists, extract the IDs with `useShallow` in the parent component and then create child item components that independently select their full necessary state object directly from the store by ID.
