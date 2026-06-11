@@ -299,7 +299,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Collapse sidebar">
           <button
             onClick={toggleSidebarCollapsed}
-            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Collapse sidebar"
           >
             <ChevronsLeft size={14} />
@@ -308,7 +308,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Command palette" shortcut="Ctrl+K">
           <button
             onClick={() => setCommandOpen(true)}
-            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Command palette"
           >
             <Sparkles size={14} />
@@ -317,7 +317,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Import PDF">
           <button
             onClick={() => void handleImportPdf()}
-            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Import PDF"
           >
             <Upload size={14} />
@@ -326,7 +326,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="New folder">
           <button
             onClick={() => void handleNewFolder()}
-            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="New folder"
           >
             <FolderPlus size={14} />
@@ -387,7 +387,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Reveal library folder in file explorer">
           <button
             onClick={() => void ipc.library.revealLibrary()}
-            className="flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors"
+            className="flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Open library folder"
           >
             <FolderOpen size={12} />
@@ -396,7 +396,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Show keyboard shortcuts" shortcut="Ctrl+/">
           <button
             onClick={() => setShortcutsOpen(true)}
-            className="flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors"
+            className="flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Keyboard shortcuts"
           >
             <Keyboard size={12} />
@@ -405,7 +405,7 @@ export function Sidebar({ activeEditor }: SidebarProps): JSX.Element {
         <Tooltip label="Open settings" shortcut="Ctrl+,">
           <button
             onClick={() => setSettingsOpen(true)}
-            className="ml-auto flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors"
+            className="ml-auto flex items-center gap-1.5 text-text-dim hover:text-accent transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             aria-label="Open settings"
           >
             <Settings size={12} /> Settings
