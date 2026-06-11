@@ -1,0 +1,3 @@
+## 2024-06-11 - Prevent re-renders by mapping Zustand arrays to primitives
+**Learning:** Mapping a Zustand array directly to objects or returning the array elements directly (e.g. `const tabs = useTabsStore(s => s.tabs)`) causes performance regressions. Components re-render whenever *any* element inside the array changes its properties (e.g., a tab's keystroke `dirty` state or `content`).
+**Action:** Extract primitive IDs into an array using `useShallow` (e.g. `const ids = useStore(useShallow(s => s.items.map(i => i.id)))`) and map over them. Pass the IDs to child components which directly subscribe to the store using `s.items.find(i => i.id === id)`, or use `includes` checks on the IDs list.
