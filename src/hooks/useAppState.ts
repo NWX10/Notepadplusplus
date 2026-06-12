@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/react'
 
 import { useSettingsStore } from '@/store/settings'
 import { useTabsStore } from '@/store/tabs'
+import { useShallow } from 'zustand/react/shallow'
 import { useEditorPanels } from '@/store/editor'
 import { useLibraryStore } from '@/store/library'
 import { ipc } from '@/lib/ipc'
@@ -24,7 +25,7 @@ export function useAppState() {
   const createScript = useLibraryStore((s) => s.createScript)
   const createFolder = useLibraryStore((s) => s.createFolder)
 
-  const tabs = useTabsStore((s) => s.tabs)
+  const tabIds = useTabsStore(useShallow((s) => s.tabs.map(t => t.id)))
   const activeId = useTabsStore((s) => s.activeId)
   const updateContent = useTabsStore((s) => s.updateContent)
   const updateOverlay = useTabsStore((s) => s.updateOverlay)
@@ -62,7 +63,7 @@ export function useAppState() {
     void loadLibrary()
   }, [loadSettings, loadLibrary])
 
-  const activeTab = useMemo(() => tabs.find((t) => t.id === activeId) ?? null, [tabs, activeId])
+  const activeTab = useTabsStore((s) => s.tabs.find((t) => t.id === s.activeId) ?? null)
 
   useEffect(() => {
     setEditor(null)
@@ -70,13 +71,12 @@ export function useAppState() {
 
   // Drop stale per-tab editor refs when tabs are closed.
   useEffect(() => {
-    const liveIds = new Set(tabs.map((t) => t.id))
+    const liveIds = new Set(tabIds)
     for (const id of Array.from(editorsByTab.current.keys())) {
       if (!liveIds.has(id)) editorsByTab.current.delete(id)
     }
-  }, [tabs])
+  }, [tabIds])
 
-  const tabIds = useMemo(() => tabs.map((t) => t.id), [tabs])
   const autoSaveDebounceMs = settings?.autoSaveDebounceMs ?? 600
   const { saveContent, scheduleContent, scheduleOverlay } = useAutoSave(autoSaveDebounceMs, tabIds)
 
@@ -89,12 +89,13 @@ export function useAppState() {
 
   const cycleTab = useCallback(
     (delta: number) => {
-      if (tabs.length === 0) return
-      const idx = tabs.findIndex((t) => t.id === activeId)
-      const next = (idx + delta + tabs.length) % tabs.length
-      setActiveTab(tabs[next].id)
+      const currentTabs = useTabsStore.getState().tabs
+      if (currentTabs.length === 0) return
+      const idx = currentTabs.findIndex((t) => t.id === activeId)
+      const next = (idx + delta + currentTabs.length) % currentTabs.length
+      setActiveTab(currentTabs[next].id)
     },
-    [tabs, activeId, setActiveTab]
+    [activeId, setActiveTab]
   )
 
   const newScriptHandler = useCallback(async () => {
