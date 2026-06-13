@@ -1,0 +1,3 @@
+## 2024-05-19 - Zustand Store Reactivity: Array Mapping Pitfall
+**Learning:** Extracting list identities with `tabs.map(t => ({ id: t.id }))` or subscribing directly to `tabs` when nested objects update frequently (e.g., content changes on keystrokes) defeats Zustand's strict equality checks, causing major performance bottlenecks like re-rendering entire sidebars unnecessarily.
+**Action:** Always extract lists of primitives directly via `useShallow` (e.g., `useTabsStore(useShallow(s => s.tabs.map(t => t.id)))`) and use `.getState()` inside callbacks instead of adding reactive arrays to `useCallback` dependency arrays.
