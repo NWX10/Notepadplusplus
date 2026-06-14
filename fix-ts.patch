@@ -1,0 +1,11 @@
+--- a/src/components/shell/TabBar.tsx
++++ b/src/components/shell/TabBar.tsx
+@@ -10,7 +10,7 @@
+
+   const tRef = useRef<TabState | null>(null);
+   useEffect(() => {
+-    if (t) tRef.current = t;
++    if (t) tRef.current = t as TabState;
+   }, [t]);
+
+   const displayTab = t ?? tRef.current;

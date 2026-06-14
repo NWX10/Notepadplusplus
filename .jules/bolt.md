@@ -1,0 +1,3 @@
+## 2025-02-28 - Zustand Shallow Mapping and Framer Motion Exit Animations
+**Learning:** When mapping an array of items (like Zustand `tabs`) into separate components using `AnimatePresence`, fetching the individual item inside the component (e.g., `useTabsStore(s => s.tabs.find(t => t.id === id))`) causes the component to lose its data immediately when the item is deleted from the store. This breaks Framer Motion`s exit animation, as the component evaluates to `null` before the animation finishes.
+**Action:** When combining Zustand item subscriptions with `AnimatePresence` exit animations, always cache the last known valid state using `useRef` (e.g., `const displayTab = t ?? tRef.current`) so the component has data to render during its unmount phase.
