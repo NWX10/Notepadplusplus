@@ -20,6 +20,7 @@ import { cn } from '@/lib/cn'
 import { ipc } from '@/lib/ipc'
 import { log } from '@/lib/logger'
 import { toast } from '@/store/toasts'
+import { confirm } from '@/store/confirm'
 import { useSettingsStore } from '@/store/settings'
 import type { OverlayDoc, OverlayStroke } from '@shared/types'
 
@@ -228,7 +229,14 @@ export function DrawingOverlay({ active, initial, onChange, onExit }: DrawingOve
   )
   const previewPath = drawing ? strokeToPath(drawing, smoothing, pressureSensitive) : null
 
-  const clearAll = useCallback(() => {
+  const clearAll = useCallback(async () => {
+    const ok = await confirm({
+      title: 'Clear all strokes?',
+      description: 'This will remove all drawings. This action can be undone with Ctrl+Z.',
+      tone: 'danger',
+      confirmLabel: 'Clear all'
+    })
+    if (!ok) return
     pushHistory(strokesRef.current)
     emit([])
   }, [pushHistory, emit])
