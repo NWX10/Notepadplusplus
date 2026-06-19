@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo } from "react";
 import {
   FilePlus,
   FolderPlus,
@@ -23,438 +23,463 @@ import {
   Save,
   PenSquare,
   ClipboardPaste,
-  ImagePlus
-} from 'lucide-react'
-import type { Editor } from '@tiptap/react'
-import { CommandPalette, type PaletteItem } from './CommandPalette'
-import { useEditorPanels } from '@/store/editor'
-import { useLibraryStore } from '@/store/library'
-import { useTabsStore } from '@/store/tabs'
-import { useSettingsStore } from '@/store/settings'
-import { ipc } from '@/lib/ipc'
-import { editorToFormat } from '@/lib/export'
-import { fileToDoc } from '@/lib/import'
-import { toast } from '@/store/toasts'
-import { confirm } from '@/store/confirm'
+  ImagePlus,
+} from "lucide-react";
+import type { Editor } from "@tiptap/react";
+import { CommandPalette, type PaletteItem } from "./CommandPalette";
+import { useEditorPanels } from "@/store/editor";
+import { useLibraryStore } from "@/store/library";
+import { useTabsStore } from "@/store/tabs";
+import { useSettingsStore } from "@/store/settings";
+import { ipc } from "@/lib/ipc";
+import { editorToFormat } from "@/lib/export";
+import { fileToDoc } from "@/lib/import";
+import { toast } from "@/store/toasts";
+import { confirm } from "@/store/confirm";
 
-const EMPTY_PINNED: string[] = []
+const EMPTY_PINNED: string[] = [];
 
 interface AppCommandPaletteProps {
-  open: boolean
-  onClose(): void
-  editor: Editor | null
+  open: boolean;
+  onClose(): void;
+  editor: Editor | null;
 }
 
-export function AppCommandPalette({ open, onClose, editor }: AppCommandPaletteProps) {
-  const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen)
-  const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen)
-  const toggleGrammar = useEditorPanels((s) => s.toggleGrammar)
-  const toggleTranslate = useEditorPanels((s) => s.toggleTranslate)
-  const togglePenMode = useEditorPanels((s) => s.togglePenMode)
-  const toggleImageSearch = useEditorPanels((s) => s.toggleImageSearch)
-  const focusMode = useEditorPanels((s) => s.focusMode)
-  const setFocusMode = useEditorPanels((s) => s.setFocusMode)
-  const setSwitcherOpen = useEditorPanels((s) => s.setSwitcherOpen)
-  const setFindMode = useEditorPanels((s) => s.setFindMode)
+export function AppCommandPalette({
+  open,
+  onClose,
+  editor,
+}: AppCommandPaletteProps) {
+  const setSettingsOpen = useEditorPanels((s) => s.setSettingsOpen);
+  const setShortcutsOpen = useEditorPanels((s) => s.setShortcutsOpen);
+  const toggleGrammar = useEditorPanels((s) => s.toggleGrammar);
+  const toggleTranslate = useEditorPanels((s) => s.toggleTranslate);
+  const togglePenMode = useEditorPanels((s) => s.togglePenMode);
+  const toggleImageSearch = useEditorPanels((s) => s.toggleImageSearch);
+  const focusMode = useEditorPanels((s) => s.focusMode);
+  const setFocusMode = useEditorPanels((s) => s.setFocusMode);
+  const setSwitcherOpen = useEditorPanels((s) => s.setSwitcherOpen);
+  const setFindMode = useEditorPanels((s) => s.setFindMode);
 
-  const createScript = useLibraryStore((s) => s.createScript)
-  const createFolder = useLibraryStore((s) => s.createFolder)
-  const deleteScript = useLibraryStore((s) => s.deleteScript)
-  const tabs = useTabsStore((s) => s.tabs)
-  const activeId = useTabsStore((s) => s.activeId)
-  const openTab = useTabsStore((s) => s.open)
-  const closeTab = useTabsStore((s) => s.close)
-  const closeAllTabs = useTabsStore((s) => s.closeAll)
-  const togglePinned = useSettingsStore((s) => s.togglePinned)
-  const updateSettings = useSettingsStore((s) => s.update)
-  const settings = useSettingsStore((s) => s.settings)
-  const pinnedIds = useSettingsStore((s) => s.settings?.pinnedIds) ?? EMPTY_PINNED
+  const createScript = useLibraryStore((s) => s.createScript);
+  const createFolder = useLibraryStore((s) => s.createFolder);
+  const deleteScript = useLibraryStore((s) => s.deleteScript);
 
-  const activeTab = tabs.find((t) => t.id === activeId) ?? null
+  const openTab = useTabsStore((s) => s.open);
+  const closeTab = useTabsStore((s) => s.close);
+  const hasTabs = useTabsStore((s) => s.tabs.length > 0)
+  const closeAllTabs = useTabsStore((s) => s.closeAll);
+  const togglePinned = useSettingsStore((s) => s.togglePinned);
+  const updateSettings = useSettingsStore((s) => s.update);
+  const settings = useSettingsStore((s) => s.settings);
+  const pinnedIds =
+    useSettingsStore((s) => s.settings?.pinnedIds) ?? EMPTY_PINNED;
+
+  const activeTab =
+    useTabsStore((s) => s.tabs.find((t) => t.id === s.activeId)) ?? null;
 
   const items: PaletteItem[] = useMemo(() => {
-    const list: PaletteItem[] = []
+    const list: PaletteItem[] = [];
     list.push({
-      id: 'new-script',
-      label: 'New script',
-      description: 'Create a blank script and open it',
-      shortcut: 'Ctrl+N',
+      id: "new-script",
+      label: "New script",
+      description: "Create a blank script and open it",
+      shortcut: "Ctrl+N",
       icon: <FilePlus size={13} />,
-      group: 'Library',
+      group: "Library",
       perform: async () => {
-        const meta = await createScript({})
-        await openTab(meta.id)
-      }
-    })
+        const meta = await createScript({});
+        await openTab(meta.id);
+      },
+    });
     list.push({
-      id: 'new-folder',
-      label: 'New folder',
-      description: 'Organize scripts into a new folder',
-      shortcut: 'Ctrl+Shift+N',
+      id: "new-folder",
+      label: "New folder",
+      description: "Organize scripts into a new folder",
+      shortcut: "Ctrl+Shift+N",
       icon: <FolderPlus size={13} />,
-      group: 'Library',
+      group: "Library",
       perform: async () => {
-        const meta = await createFolder({ name: 'New Folder' })
-        window.dispatchEvent(new CustomEvent('app:focusFolder', { detail: { id: meta.id } }))
-      }
-    })
+        const meta = await createFolder({ name: "New Folder" });
+        window.dispatchEvent(
+          new CustomEvent("app:focusFolder", { detail: { id: meta.id } }),
+        );
+      },
+    });
     list.push({
-      id: 'switch-script',
-      label: 'Switch to script…',
-      description: 'Find and open any script in your library',
-      shortcut: 'Ctrl+P',
+      id: "switch-script",
+      label: "Switch to script…",
+      description: "Find and open any script in your library",
+      shortcut: "Ctrl+P",
       icon: <Search size={13} />,
-      group: 'Library',
-      perform: () => setSwitcherOpen(true)
-    })
+      group: "Library",
+      perform: () => setSwitcherOpen(true),
+    });
     list.push({
-      id: 'reveal-library',
-      label: 'Reveal library folder in file explorer',
+      id: "reveal-library",
+      label: "Reveal library folder in file explorer",
       icon: <FolderOpen size={13} />,
-      group: 'Library',
-      perform: () => ipc.library.revealLibrary()
-    })
+      group: "Library",
+      perform: () => ipc.library.revealLibrary(),
+    });
     list.push({
-      id: 'import-pdf',
-      label: 'Import a PDF file',
-      description: 'Open a PDF and add annotations, highlights, drawings, and pages',
+      id: "import-pdf",
+      label: "Import a PDF file",
+      description:
+        "Open a PDF and add annotations, highlights, drawings, and pages",
       icon: <Upload size={13} />,
-      group: 'Library',
-      keywords: 'pdf import open study read annotate',
+      group: "Library",
+      keywords: "pdf import open study read annotate",
       perform: async () => {
         try {
-          const meta = await ipc.pdf.importFromDisk({ folderId: null })
-          if (!meta) return
-          await useLibraryStore.getState().load()
-          await openTab(meta.id)
-          toast.success('PDF imported', meta.title)
+          const meta = await ipc.pdf.importFromDisk({ folderId: null });
+          if (!meta) return;
+          await useLibraryStore.getState().load();
+          await openTab(meta.id);
+          toast.success("PDF imported", meta.title);
         } catch (err) {
-          toast.error('Could not open PDF', (err as Error).message)
+          toast.error("Could not open PDF", (err as Error).message);
         }
-      }
-    })
+      },
+    });
     list.push({
-      id: 'new-pdf',
-      label: 'New blank PDF',
-      description: 'Start a new PDF document with a blank page',
+      id: "new-pdf",
+      label: "New blank PDF",
+      description: "Start a new PDF document with a blank page",
       icon: <FileType2 size={13} />,
-      group: 'Library',
-      keywords: 'pdf blank new page',
+      group: "Library",
+      keywords: "pdf blank new page",
       perform: async () => {
         try {
-          const meta = await ipc.pdf.createBlank({ title: 'New PDF', folderId: null })
-          await useLibraryStore.getState().load()
-          await openTab(meta.id)
+          const meta = await ipc.pdf.createBlank({
+            title: "New PDF",
+            folderId: null,
+          });
+          await useLibraryStore.getState().load();
+          await openTab(meta.id);
         } catch (err) {
-          toast.error('Could not create PDF', (err as Error).message)
+          toast.error("Could not create PDF", (err as Error).message);
         }
-      }
-    })
+      },
+    });
 
     if (editor && activeTab) {
       list.push({
-        id: 'export-md',
-        label: 'Export current script as Markdown',
+        id: "export-md",
+        label: "Export current script as Markdown",
         icon: <Download size={13} />,
-        group: 'Export & Import',
-        keywords: 'export markdown md save as',
+        group: "Export & Import",
+        keywords: "export markdown md save as",
         perform: async () => {
-          const text = editorToFormat(editor, 'md')
+          const text = editorToFormat(editor, "md");
           const r = await ipc.files.exportScript({
             id: activeTab.id,
-            format: 'md',
+            format: "md",
             contents: text,
-            defaultName: activeTab.meta.title
-          })
-          if (r) toast.success('Exported as Markdown', r.savedTo)
-        }
-      })
+            defaultName: activeTab.meta.title,
+          });
+          if (r) toast.success("Exported as Markdown", r.savedTo);
+        },
+      });
       list.push({
-        id: 'export-html',
-        label: 'Export current script as HTML',
+        id: "export-html",
+        label: "Export current script as HTML",
         icon: <Download size={13} />,
-        group: 'Export & Import',
+        group: "Export & Import",
         perform: async () => {
-          const text = editorToFormat(editor, 'html', activeTab.meta.title)
+          const text = editorToFormat(editor, "html", activeTab.meta.title);
           const r = await ipc.files.exportScript({
             id: activeTab.id,
-            format: 'html',
+            format: "html",
             contents: text,
-            defaultName: activeTab.meta.title
-          })
-          if (r) toast.success('Exported as HTML', r.savedTo)
-        }
-      })
+            defaultName: activeTab.meta.title,
+          });
+          if (r) toast.success("Exported as HTML", r.savedTo);
+        },
+      });
       list.push({
-        id: 'export-txt',
-        label: 'Export current script as plain text',
+        id: "export-txt",
+        label: "Export current script as plain text",
         icon: <Download size={13} />,
-        group: 'Export & Import',
+        group: "Export & Import",
         perform: async () => {
-          const text = editorToFormat(editor, 'txt')
+          const text = editorToFormat(editor, "txt");
           const r = await ipc.files.exportScript({
             id: activeTab.id,
-            format: 'txt',
+            format: "txt",
             contents: text,
-            defaultName: activeTab.meta.title
-          })
-          if (r) toast.success('Exported as text', r.savedTo)
-        }
-      })
+            defaultName: activeTab.meta.title,
+          });
+          if (r) toast.success("Exported as text", r.savedTo);
+        },
+      });
     }
     list.push({
-      id: 'import-file',
-      label: 'Import a file as a new script',
-      shortcut: 'Ctrl+O',
+      id: "import-file",
+      label: "Import a file as a new script",
+      shortcut: "Ctrl+O",
       icon: <Upload size={13} />,
-      group: 'Export & Import',
-      keywords: 'import open file md txt html',
+      group: "Export & Import",
+      keywords: "import open file md txt html",
       perform: async () => {
-        const r = await ipc.files.importScript()
-        if (!r) return
-        const doc = fileToDoc(r.content, r.format)
-        const meta = await createScript({ title: r.title })
-        await ipc.files.writeScript({ id: meta.id, content: doc, meta: { title: r.title } })
-        await openTab(meta.id)
-        toast.success('Imported', r.title)
-      }
-    })
+        const r = await ipc.files.importScript();
+        if (!r) return;
+        const doc = fileToDoc(r.content, r.format);
+        const meta = await createScript({ title: r.title });
+        await ipc.files.writeScript({
+          id: meta.id,
+          content: doc,
+          meta: { title: r.title },
+        });
+        await openTab(meta.id);
+        toast.success("Imported", r.title);
+      },
+    });
 
     if (activeTab && editor) {
       list.push({
-        id: 'save',
-        label: 'Save current script',
-        shortcut: 'Ctrl+S',
+        id: "save",
+        label: "Save current script",
+        shortcut: "Ctrl+S",
         icon: <Save size={13} />,
-        group: 'Current script',
+        group: "Current script",
         perform: async () => {
-          const content = editor.getJSON()
+          const content = editor.getJSON();
           try {
-            const meta = await ipc.files.writeScript({ id: activeTab.id, content })
-            useTabsStore.getState().markSaved(activeTab.id, meta)
-            useLibraryStore.getState().patchScriptMeta(meta)
-            toast.success('Saved')
+            const meta = await ipc.files.writeScript({
+              id: activeTab.id,
+              content,
+            });
+            useTabsStore.getState().markSaved(activeTab.id, meta);
+            useLibraryStore.getState().patchScriptMeta(meta);
+            toast.success("Saved");
           } catch (err) {
-            toast.error('Could not save', (err as Error).message)
+            toast.error("Could not save", (err as Error).message);
           }
-        }
-      })
+        },
+      });
       list.push({
-        id: 'insert-sketch',
-        label: 'Insert sketch block',
+        id: "insert-sketch",
+        label: "Insert sketch block",
         icon: <PenSquare size={13} />,
-        group: 'Current script',
+        group: "Current script",
         perform: () => {
-          editor.chain().focus().insertSketch().run()
-        }
-      })
+          editor.chain().focus().insertSketch().run();
+        },
+      });
       list.push({
-        id: 'paste-image',
-        label: 'Paste image from clipboard',
-        shortcut: 'Ctrl+Shift+V',
+        id: "paste-image",
+        label: "Paste image from clipboard",
+        shortcut: "Ctrl+Shift+V",
         icon: <ClipboardPaste size={13} />,
-        group: 'Current script',
+        group: "Current script",
         perform: async () => {
-          const result = await ipc.clipboard.readImage({ id: activeTab.id })
+          const result = await ipc.clipboard.readImage({ id: activeTab.id });
           if (!result) {
-            toast.warn('No image in clipboard')
-            return
+            toast.warn("No image in clipboard");
+            return;
           }
-          editor.chain().focus().setImage({ src: result.url }).run()
-        }
-      })
+          editor.chain().focus().setImage({ src: result.url }).run();
+        },
+      });
     }
 
-    if (activeTab && activeTab.meta.kind === 'pdf') {
+    if (activeTab && activeTab.meta.kind === "pdf") {
       list.push({
-        id: 'pdf-add-page',
-        label: 'PDF: add blank page',
-        description: 'Insert a blank page after the current one',
+        id: "pdf-add-page",
+        label: "PDF: add blank page",
+        description: "Insert a blank page after the current one",
         icon: <FilePlus size={13} />,
-        group: 'PDF',
+        group: "PDF",
         perform: async () => {
           try {
-            const result = await ipc.pdf.addPage({ id: activeTab.id })
-            toast.success('Page added', `Now ${result.pageCount} pages`)
+            const result = await ipc.pdf.addPage({ id: activeTab.id });
+            toast.success("Page added", `Now ${result.pageCount} pages`);
           } catch (err) {
-            toast.error('Add page failed', (err as Error).message)
+            toast.error("Add page failed", (err as Error).message);
           }
-        }
-      })
+        },
+      });
       list.push({
-        id: 'pdf-export',
-        label: 'PDF: export with annotations',
-        description: 'Save a flattened copy with all your highlights, notes, and drawings',
+        id: "pdf-export",
+        label: "PDF: export with annotations",
+        description:
+          "Save a flattened copy with all your highlights, notes, and drawings",
         icon: <Download size={13} />,
-        group: 'PDF',
+        group: "PDF",
         perform: async () => {
           try {
             const r = await ipc.pdf.exportFlattened({
               id: activeTab.id,
-              defaultName: activeTab.meta.title
-            })
-            if (r) toast.success('Exported PDF', r.savedTo)
+              defaultName: activeTab.meta.title,
+            });
+            if (r) toast.success("Exported PDF", r.savedTo);
           } catch (err) {
-            toast.error('Export failed', (err as Error).message)
+            toast.error("Export failed", (err as Error).message);
           }
-        }
-      })
+        },
+      });
     }
 
     if (activeTab) {
-      const isPinned = pinnedIds.includes(activeTab.id)
+      const isPinned = pinnedIds.includes(activeTab.id);
       list.push({
-        id: 'pin-toggle',
-        label: isPinned ? 'Unpin from sidebar top' : 'Pin to sidebar top',
+        id: "pin-toggle",
+        label: isPinned ? "Unpin from sidebar top" : "Pin to sidebar top",
         icon: <Pin size={13} />,
-        group: 'Current script',
-        perform: () => togglePinned(activeTab.id)
-      })
+        group: "Current script",
+        perform: () => togglePinned(activeTab.id),
+      });
       list.push({
-        id: 'close-tab',
-        label: 'Close current tab',
-        shortcut: 'Ctrl+W',
+        id: "close-tab",
+        label: "Close current tab",
+        shortcut: "Ctrl+W",
         icon: <Trash2 size={13} />,
-        group: 'Current script',
-        perform: () => closeTab(activeTab.id)
-      })
+        group: "Current script",
+        perform: () => closeTab(activeTab.id),
+      });
       list.push({
-        id: 'delete-script',
-        label: 'Delete current script',
+        id: "delete-script",
+        label: "Delete current script",
         icon: <Trash2 size={13} />,
-        group: 'Current script',
+        group: "Current script",
         perform: async () => {
           const ok = await confirm({
-            title: `Delete "${activeTab.meta.title || 'Untitled'}"?`,
-            description: 'This will permanently delete the script and its assets. This action cannot be undone.',
-            tone: 'danger',
-            confirmLabel: 'Delete forever'
-          })
-          if (!ok) return
-          closeTab(activeTab.id)
-          await deleteScript(activeTab.id)
-          toast.info('Script deleted')
-        }
-      })
+            title: `Delete "${activeTab.meta.title || "Untitled"}"?`,
+            description:
+              "This will permanently delete the script and its assets. This action cannot be undone.",
+            tone: "danger",
+            confirmLabel: "Delete forever",
+          });
+          if (!ok) return;
+          closeTab(activeTab.id);
+          await deleteScript(activeTab.id);
+          toast.info("Script deleted");
+        },
+      });
     }
 
-    if (tabs.length > 0) {
+    if (hasTabs) {
       list.push({
-        id: 'close-all-tabs',
-        label: 'Close all tabs',
+        id: "close-all-tabs",
+        label: "Close all tabs",
         icon: <Trash2 size={13} />,
-        group: 'View',
-        perform: () => closeAllTabs()
-      })
+        group: "View",
+        perform: () => closeAllTabs(),
+      });
     }
 
     list.push({
-      id: 'find',
-      label: 'Find in current script',
-      shortcut: 'Ctrl+F',
+      id: "find",
+      label: "Find in current script",
+      shortcut: "Ctrl+F",
       icon: <Search size={13} />,
-      group: 'Edit',
-      perform: () => setFindMode('find')
-    })
+      group: "Edit",
+      perform: () => setFindMode("find"),
+    });
     list.push({
-      id: 'replace',
-      label: 'Find & replace',
-      shortcut: 'Ctrl+H',
+      id: "replace",
+      label: "Find & replace",
+      shortcut: "Ctrl+H",
       icon: <Replace size={13} />,
-      group: 'Edit',
-      perform: () => setFindMode('replace')
-    })
+      group: "Edit",
+      perform: () => setFindMode("replace"),
+    });
     list.push({
-      id: 'grammar',
-      label: 'Toggle grammar panel',
-      shortcut: 'Ctrl+G',
+      id: "grammar",
+      label: "Toggle grammar panel",
+      shortcut: "Ctrl+G",
       icon: <CheckCircle2 size={13} />,
-      group: 'Tools',
-      perform: () => toggleGrammar()
-    })
+      group: "Tools",
+      perform: () => toggleGrammar(),
+    });
     list.push({
-      id: 'translate',
-      label: 'Toggle translate panel',
-      shortcut: 'Ctrl+T',
+      id: "translate",
+      label: "Toggle translate panel",
+      shortcut: "Ctrl+T",
       icon: <Languages size={13} />,
-      group: 'Tools',
-      perform: () => toggleTranslate()
-    })
+      group: "Tools",
+      perform: () => toggleTranslate(),
+    });
     list.push({
-      id: 'pen-mode',
-      label: 'Toggle pen mode (overlay drawing)',
-      shortcut: 'Ctrl+Shift+P',
+      id: "pen-mode",
+      label: "Toggle pen mode (overlay drawing)",
+      shortcut: "Ctrl+Shift+P",
       icon: <Pen size={13} />,
-      group: 'Tools',
-      perform: () => togglePenMode()
-    })
+      group: "Tools",
+      perform: () => togglePenMode(),
+    });
     list.push({
-      id: 'image-search',
-      label: 'Search images on the web',
-      description: 'Find images from Pinterest, Cosmos, and Unsplash',
-      shortcut: 'Ctrl+Shift+I',
+      id: "image-search",
+      label: "Search images on the web",
+      description: "Find images from Pinterest, Cosmos, and Unsplash",
+      shortcut: "Ctrl+Shift+I",
       icon: <ImagePlus size={13} />,
-      group: 'Tools',
-      keywords: 'pinterest cosmos unsplash inspiration photo picture',
+      group: "Tools",
+      keywords: "pinterest cosmos unsplash inspiration photo picture",
       perform: () => {
-        let seed: string | undefined
+        let seed: string | undefined;
         if (editor) {
-          const { from, to } = editor.state.selection
+          const { from, to } = editor.state.selection;
           if (to > from) {
-            const text = editor.state.doc.textBetween(from, to, ' ').trim()
-            if (text) seed = text.slice(0, 80)
+            const text = editor.state.doc.textBetween(from, to, " ").trim();
+            if (text) seed = text.slice(0, 80);
           }
         }
-        toggleImageSearch(seed)
-      }
-    })
+        toggleImageSearch(seed);
+      },
+    });
 
-    const sidebarVisible = settings?.showSidebar ?? true
+    const sidebarVisible = settings?.showSidebar ?? true;
     list.push({
-      id: 'toggle-sidebar',
-      label: sidebarVisible ? 'Hide sidebar' : 'Show sidebar',
-      shortcut: 'Ctrl+B',
-      icon: sidebarVisible ? <PanelLeftClose size={13} /> : <PanelLeftOpen size={13} />,
-      group: 'View',
-      perform: () => updateSettings({ showSidebar: !sidebarVisible })
-    })
+      id: "toggle-sidebar",
+      label: sidebarVisible ? "Hide sidebar" : "Show sidebar",
+      shortcut: "Ctrl+B",
+      icon: sidebarVisible ? (
+        <PanelLeftClose size={13} />
+      ) : (
+        <PanelLeftOpen size={13} />
+      ),
+      group: "View",
+      perform: () => updateSettings({ showSidebar: !sidebarVisible }),
+    });
     list.push({
-      id: 'focus',
-      label: focusMode ? 'Exit focus mode' : 'Enter focus mode',
-      shortcut: 'F11',
+      id: "focus",
+      label: focusMode ? "Exit focus mode" : "Enter focus mode",
+      shortcut: "F11",
       icon: focusMode ? <Eye size={13} /> : <EyeOff size={13} />,
-      group: 'View',
-      perform: () => setFocusMode(!focusMode)
-    })
+      group: "View",
+      perform: () => setFocusMode(!focusMode),
+    });
     list.push({
-      id: 'shortcuts',
-      label: 'Show keyboard shortcuts',
-      shortcut: 'Ctrl+/',
+      id: "shortcuts",
+      label: "Show keyboard shortcuts",
+      shortcut: "Ctrl+/",
       icon: <Keyboard size={13} />,
-      group: 'View',
-      perform: () => setShortcutsOpen(true)
-    })
+      group: "View",
+      perform: () => setShortcutsOpen(true),
+    });
     list.push({
-      id: 'settings',
-      label: 'Open settings',
-      shortcut: 'Ctrl+,',
+      id: "settings",
+      label: "Open settings",
+      shortcut: "Ctrl+,",
       icon: <Settings size={13} />,
-      group: 'View',
-      perform: () => setSettingsOpen(true)
-    })
+      group: "View",
+      perform: () => setSettingsOpen(true),
+    });
     list.push({
-      id: 'about',
-      label: 'About Notepad++ Creator',
+      id: "about",
+      label: "About Notepad++ Creator",
       icon: <Sparkles size={13} />,
-      group: 'View',
-      perform: () => setSettingsOpen(true)
-    })
-    return list
+      group: "View",
+      perform: () => setSettingsOpen(true),
+    });
+    return list;
   }, [
     editor,
     activeTab,
     pinnedIds,
-    tabs.length,
+    hasTabs,
     settings?.showSidebar,
     createScript,
     createFolder,
@@ -473,8 +498,8 @@ export function AppCommandPalette({ open, onClose, editor }: AppCommandPalettePr
     togglePenMode,
     toggleImageSearch,
     togglePinned,
-    updateSettings
-  ])
+    updateSettings,
+  ]);
 
-  return <CommandPalette open={open} onClose={onClose} items={items} />
+  return <CommandPalette open={open} onClose={onClose} items={items} />;
 }
