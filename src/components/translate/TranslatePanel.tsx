@@ -161,7 +161,11 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
               <Languages size={14} className="text-accent" />
               <h3 className="text-sm font-semibold">Translate</h3>
             </div>
-            <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-text-dim">
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-surface-3 text-text-dim focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
+              aria-label="Close translation panel"
+            >
               <X size={14} />
             </button>
           </div>
@@ -169,8 +173,9 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
             <Select value={from} onValueChange={setFrom} options={opts} width={140} />
             <button
               onClick={swap}
-              className="h-7 w-7 rounded text-text-dim hover:text-accent hover:bg-surface-3 flex items-center justify-center"
+              className="h-7 w-7 rounded text-text-dim hover:text-accent hover:bg-surface-3 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
               title="Swap languages"
+              aria-label="Swap languages"
             >
               <ArrowRightLeft size={13} />
             </button>
@@ -189,7 +194,7 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
             <button
               onClick={doTranslate}
               disabled={loading || !source.trim()}
-              className="w-full h-9 rounded-lg bg-accent text-bg font-medium flex items-center justify-center gap-2 hover:bg-accent-2 hover:text-text disabled:opacity-40 transition-colors"
+              className="w-full h-9 rounded-lg bg-accent text-bg font-medium flex items-center justify-center gap-2 hover:bg-accent-2 hover:text-text disabled:opacity-40 transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             >
               {loading ? <Loader2 size={14} className="animate-spin" /> : <ArrowLeftRight size={14} />}
               Translate
@@ -213,14 +218,14 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
                 <button
                   onClick={insertBelow}
                   disabled={!target}
-                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40"
+                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                 >
                   <ArrowDownToLine size={12} /> Insert
                 </button>
                 <button
                   onClick={replaceSelection}
                   disabled={!target}
-                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40"
+                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                 >
                   <Replace size={12} /> Replace
                 </button>
@@ -235,14 +240,14 @@ export function TranslatePanel({ editor, open, onClose }: TranslatePanelProps) {
                     }
                   }}
                   disabled={!target}
-                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40"
+                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                 >
                   <ClipboardCopy size={12} /> Copy
                 </button>
                 <button
                   onClick={openAsNew}
                   disabled={!target}
-                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40"
+                  className="h-8 rounded-md bg-surface-2 border border-border-strong text-xs flex items-center justify-center gap-1.5 hover:bg-surface-3 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                 >
                   <FilePlus2 size={12} /> New script
                 </button>

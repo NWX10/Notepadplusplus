@@ -123,7 +123,11 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
                 </span>
               )}
             </div>
-            <button onClick={onClose} className="p-1 rounded hover:bg-surface-3 text-text-dim">
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-surface-3 text-text-dim focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
+              aria-label="Close grammar panel"
+            >
               <X size={14} />
             </button>
           </div>
@@ -138,7 +142,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
             <button
               onClick={runCheck}
               disabled={loading}
-              className="ml-auto h-7 px-2.5 rounded-md bg-surface-3 text-xs flex items-center gap-1.5 hover:bg-surface text-text-dim hover:text-text disabled:opacity-40"
+              className="ml-auto h-7 px-2.5 rounded-md bg-surface-3 text-xs flex items-center gap-1.5 hover:bg-surface text-text-dim hover:text-text disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
             >
               {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCcw size={12} />}
               Recheck
@@ -199,7 +203,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
                               e.stopPropagation()
                               applyReplacement(issue, r.value)
                             }}
-                            className="px-2 py-0.5 text-xs rounded bg-accent/15 text-accent hover:bg-accent hover:text-bg transition-colors"
+                            className="px-2 py-0.5 text-xs rounded bg-accent/15 text-accent hover:bg-accent hover:text-bg transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                           >
                             {r.value || '(remove)'}
                           </button>
@@ -212,7 +216,7 @@ export function GrammarPanel({ editor, open, onClose }: GrammarPanelProps) {
                             e.stopPropagation()
                             dismiss(issue)
                           }}
-                          className="ml-auto px-2 py-0.5 text-[11px] rounded text-text-mute hover:text-text"
+                          className="ml-auto px-2 py-0.5 text-[11px] rounded text-text-mute hover:text-text focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
                         >
                           Ignore
                         </button>
