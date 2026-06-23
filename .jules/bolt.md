@@ -1,0 +1,3 @@
+## 2024-05-18 - Zustand Array Subscribers Optimization
+**Learning:** Selecting full reactive arrays (e.g., `s.tabs`) in a parent component when child components are dynamically updating content inside the array causes aggressive re-renders of the parent list on every keystroke/update.
+**Action:** Use `useShallow` to select only arrays of primitive IDs (e.g., `s.tabs.map(t => t.id)`) for the parent list rendering, and have child items subscribe directly to the store using their ID (`s.tabs.find(t => t.id === id)`). When combining this with Framer Motion `AnimatePresence`, add a `useRef` to cache the item's last known state so it doesn't crash during the exit animation once removed from the store.
