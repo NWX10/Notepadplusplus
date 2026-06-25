@@ -1,0 +1,3 @@
+## 2024-05-14 - Zustand Array Selectors
+**Learning:** Using `useTabsStore(s => s.tabs)` directly causes components to re-render whenever *any* property of *any* tab changes (like keystrokes updating content). Using `useShallow` with primitive mapping (`useShallow(s => s.tabs.map(t => t.id))`) effectively avoids this overhead. However, `useShallow` is NOT needed for single object lookups (e.g., `s.tabs.find(...) ?? null`) because Zustand handles strict equality (`===`) perfectly by default when the target reference hasn't changed.
+**Action:** Always use `useShallow` when deriving arrays or objects in selectors, but avoid it for single primitive or stable reference lookups.
