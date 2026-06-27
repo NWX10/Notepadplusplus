@@ -1,0 +1,3 @@
+## 2024-05-20 - Prevent TabBar re-renders on keystrokes
+**Learning:** Keystroke edits in the editor update the `useTabsStore` (modifying tab content and `dirty` state), which changes the `s.tabs` array reference. Subscribing directly to `s.tabs` in `TabBar` causes the entire tab bar to re-render on every single keystroke, creating a noticeable typing bottleneck.
+**Action:** Use `useShallow` to map to an array of primitive IDs in the parent component. Create a separate `TabItem` component that subscribes to its own specific tab and derives its active state with `s.activeId === id`. When using `AnimatePresence`, cache the tab with `useRef` and `useEffect` to prevent exit animation crashes.
