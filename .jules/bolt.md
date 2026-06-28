@@ -1,0 +1,3 @@
+## 2024-06-28 - Optimize Zustand Array Subscriptions with useShallow
+**Learning:** Selecting an entire array from a Zustand store (e.g., `s.tabs`) inside a parent list component causes the parent to re-render whenever ANY item in the array changes (such as keystroke updates modifying a tab's `content` or `dirty` state).
+**Action:** Extract a primitive array of IDs using `useShallow(s => s.tabs.map(t => t.id))` in the parent component. Render individual child components (e.g., `<TabItem />`) that subscribe directly to their specific item data (e.g., `useTabsStore(s => s.tabs.find(t => t.id === id))`). This restricts frequent updates to only the affected child item.
