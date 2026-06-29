@@ -66,7 +66,7 @@ function SettingsHeader(): JSX.Element {
       </div>
       <Dialog.Close asChild>
         <button
-          className="text-text-dim hover:text-text rounded-md h-8 w-8 inline-flex items-center justify-center hover:bg-surface-2"
+          className="text-text-dim hover:text-text rounded-md h-8 w-8 inline-flex items-center justify-center hover:bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           aria-label="Close settings"
         >
           <X size={15} />
@@ -92,7 +92,7 @@ function SettingsSidebar({ active, onSelect }: SettingsSidebarProps): JSX.Elemen
             key={c.id}
             onClick={() => onSelect(c.id)}
             className={cn(
-              'w-full text-left flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors mb-0.5',
+              'w-full text-left flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors mb-0.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/50',
               isActive
                 ? 'bg-accent/15 text-accent'
                 : 'text-text-dim hover:bg-surface-2 hover:text-text'
@@ -151,7 +151,7 @@ function SettingsFooter({ dirty, onReset, onCancel, onSave }: SettingsFooterProp
     <div className="px-5 py-3 border-t border-border bg-surface-2/40 flex items-center gap-2">
       <button
         onClick={onReset}
-        className="inline-flex items-center gap-1.5 text-xs text-text-mute hover:text-text-dim"
+        className="inline-flex items-center gap-1.5 text-xs text-text-mute hover:text-text-dim outline-none focus-visible:ring-2 focus-visible:ring-accent/50 rounded"
       >
         <RotateCcw size={12} /> Restore defaults
       </button>
@@ -160,7 +160,7 @@ function SettingsFooter({ dirty, onReset, onCancel, onSave }: SettingsFooterProp
       </span>
       <button
         onClick={onCancel}
-        className="h-8 px-3 rounded-md text-sm text-text-dim hover:text-text hover:bg-surface-2"
+        className="h-8 px-3 rounded-md text-sm text-text-dim hover:text-text hover:bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
       >
         Cancel
       </button>
