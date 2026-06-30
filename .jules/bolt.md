@@ -1,0 +1,3 @@
+## 2024-05-24 - Zustand List Rendering Optimization
+**Learning:** Selecting full object arrays like `s.tabs` from Zustand stores into list components causes massive re-render cascades because the array reference changes every time ANY item property (like `dirty` or `meta`) changes.
+**Action:** Extract a component for the individual list item (e.g., `TabItem`) and subscribe to its specific ID directly using `useStore(s => s.tabs.find(t => t.id === id))`. In the parent list component, use `useShallow(s => s.tabs.map(t => t.id))` to subscribe only to the array of IDs, avoiding mapping to new object references which defeats shallow equality.
