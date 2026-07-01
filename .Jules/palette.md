@@ -1,0 +1,3 @@
+## 2024-05-18 - Expand Click Areas and Focus Management for Custom Toggles
+**Learning:** Custom UI toggles that rely on `<div>` or `<button>` primitives often lack the innate click-area expansion of native `<label>` elements wrapping an `<input type="checkbox">`. Furthermore, custom elements lose standard semantic roles (`switch`) and keyboard focus outlines by default.
+**Action:** When creating or auditing custom toggles, always ensure: 1) the toggle explicitly declares `role="switch"` and `aria-checked`, 2) keyboard focus is explicitly mapped using `focus-visible` utilities, and 3) any associated descriptive text or wrapper is made interactive (clickable) to expand the hit area.
