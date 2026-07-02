@@ -1,0 +1,3 @@
+## 2024-05-17 - TabBar Zustand Performance Optimization
+**Learning:** In Zustand stores, accessing an array like `s.tabs` in a component like `TabBar` causes the component to re-render whenever *any* item in that array changes, even if it's just a property like `dirty` or `content` updating on an active tab, which happens frequently on keystrokes.
+**Action:** Extract the array mapping logic by using `useShallow(s => s.tabs.map(t => t.id))` in the parent component to get a stable list of primitive IDs. Then render separate child `TabItem` components that subscribe to the store using their specific ID to read their own full state, preventing the entire list wrapper from re-rendering on every tab change.
