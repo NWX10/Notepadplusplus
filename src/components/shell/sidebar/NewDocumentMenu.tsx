@@ -12,7 +12,7 @@ export function NewDocumentMenu({ onNewScript, onNewPdf, onImportPdf }: Props): 
     <DM.Root>
       <DM.Trigger asChild>
         <button
-          className="p-1 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+          className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
           aria-label="New document"
         >
           <FilePlus size={14} />

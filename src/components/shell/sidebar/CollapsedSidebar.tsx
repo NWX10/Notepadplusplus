@@ -46,7 +46,7 @@ export function CollapsedSidebar({
         <Tooltip label="Expand sidebar" side="right">
           <button
             onClick={onExpand}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Expand sidebar"
           >
             <ChevronsRight size={14} />
@@ -55,7 +55,7 @@ export function CollapsedSidebar({
         <Tooltip label="New script" shortcut="Ctrl+N" side="right">
           <button
             onClick={onNewScript}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="New script"
           >
             <FilePlus size={14} />
@@ -64,7 +64,7 @@ export function CollapsedSidebar({
         <Tooltip label="Import PDF" side="right">
           <button
             onClick={onImportPdf}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Import PDF"
           >
             <Upload size={14} />
@@ -73,7 +73,7 @@ export function CollapsedSidebar({
         <Tooltip label="New folder" side="right">
           <button
             onClick={onNewFolder}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="New folder"
           >
             <FolderPlus size={14} />
@@ -82,7 +82,7 @@ export function CollapsedSidebar({
         <Tooltip label="Command palette" shortcut="Ctrl+K" side="right">
           <button
             onClick={onCommandPalette}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Command palette"
           >
             <Sparkles size={14} />
@@ -100,6 +100,7 @@ export function CollapsedSidebar({
                   <button
                     onClick={() => onOpen(s.id)}
                     className={cn(
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50',
                       'p-1.5 rounded transition-colors',
                       isActive
                         ? 'bg-accent/15 text-accent'
@@ -120,7 +121,7 @@ export function CollapsedSidebar({
         <Tooltip label="Open library folder" side="right">
           <button
             onClick={onRevealLibrary}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Open library folder"
           >
             <FolderOpen size={13} />
@@ -129,7 +130,7 @@ export function CollapsedSidebar({
         <Tooltip label="Keyboard shortcuts" shortcut="Ctrl+/" side="right">
           <button
             onClick={onShortcuts}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Keyboard shortcuts"
           >
             <Keyboard size={13} />
@@ -138,7 +139,7 @@ export function CollapsedSidebar({
         <Tooltip label="Settings" shortcut="Ctrl+," side="right">
           <button
             onClick={onSettings}
-            className="p-1.5 rounded hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
+            className="p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 hover:bg-surface-2 text-text-dim hover:text-accent transition-colors"
             aria-label="Settings"
           >
             <Settings size={13} />
