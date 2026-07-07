@@ -1,0 +1,3 @@
+## 2023-10-25 - TabBar Rendering Bottleneck
+**Learning:** Rendering arrays of Zustand state objects directly inside a parent component (like \`TabBar\`) causes the entire parent to re-render whenever *any* child property changes (like \`dirty\` or \`activeId\`), even if the list structure hasn't changed.
+**Action:** Always extract primitive IDs using \`useShallow\` mapping (e.g., \`s.tabs.map(t => t.id)\`) in the parent, and have individual child components (\`TabItem\`) subscribe only to their specific item and boolean states. Use a \`useRef\` cache updated via \`useEffect\` to prevent \`AnimatePresence\` crashes during unmount transitions when the item is no longer in the store.
